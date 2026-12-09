@@ -117,7 +117,7 @@ income:"Income",expense:"Expense",amount:"Amount (EGP)",desc:"Description",margi
 Todo:"To do",Doing:"Doing",Done:"Done",task:"Task",done:"Completion",
 adh:"Adherence %",pain:"Pain (0-10)",days:"Days to renewal",status:"Status",ok:"On track",watch:"Follow up",urgent:"Reassess",avg:"Average adherence",renew:"Renewals within 7 days",
 rule:"Flag rule (edit to match your protocol): pain 4 or more = reassess. Adherence under 70% or renewal within 7 days = follow up.",
-priority:"Today's priorities",none:"Nothing urgent.",follow:"Follow up with open leads",backup:"Backup and restore",copy:"Copy backup",restore:"Restore from box",bad:"That text is not a valid backup.",local:"Entries are saved in this browser only. Keep a backup.",empty:"Nothing yet"},
+priority:"Today's priorities",none:"Nothing urgent.",follow:"Follow up with open leads",backup:"Backup and restore",copy:"Copy backup",restore:"Restore from box",bad:"That text is not a valid backup.",local:"Entries are saved on this device and in your cloud account. A backup copy is optional.",empty:"Nothing yet"},
 ar:{exec:"نظرة عامة",sales:"المبيعات",mkt:"التسويق",fin:"الحسابات",ops:"التشغيل",sup:"متابعة العملاء",
 sexec:"البيزنس كله في شاشة واحدة.",ssales:"تابع كل عميل محتمل من أول رسالة لحد الدفع.",smkt:"أنهي محتوى بيجيب رسايل واتساب فعلًا.",sfin:"الداخل والخارج والصافي.",sops:"مهام الأسبوع اللي بتمشّي الشغل.",ssup:"المتابعات وإنذارات الألم وخطر عدم التجديد.",
 demo:"دي بيانات تجريبية. امسحها قبل ما تدخّل بياناتك.",clear:"امسح الكل",sure:"اضغط تاني للمسح",
@@ -129,7 +129,7 @@ income:"دخل",expense:"مصروف",amount:"المبلغ (ج.م)",desc:"الو�
 Todo:"مطلوب",Doing:"شغال عليها",Done:"خلصت",task:"المهمة",done:"نسبة الإنجاز",
 adh:"الالتزام ٪",pain:"الألم (٠-١٠)",days:"أيام على التجديد",status:"الحالة",ok:"ماشي تمام",watch:"كلّمه",urgent:"أعد التقييم",avg:"متوسط الالتزام",renew:"تجديدات خلال ٧ أيام",
 rule:"قاعدة التنبيه (عدّلها حسب البروتوكول بتاعك): ألم ٤ أو أكتر = أعد التقييم. التزام أقل من ٧٠٪ أو تجديد خلال ٧ أيام = كلّمه.",
-priority:"أولويات النهارده",none:"مفيش حاجة مستعجلة.",follow:"تابع العملاء المحتملين المفتوحين",backup:"نسخة احتياطية واسترجاع",copy:"انسخ النسخة",restore:"استرجع من المربع",bad:"النص ده مش نسخة صالحة.",local:"البيانات محفوظة في المتصفح ده بس. خد نسخة احتياطية.",empty:"لسه مفيش"}};
+priority:"أولويات النهارده",none:"مفيش حاجة مستعجلة.",follow:"تابع العملاء المحتملين المفتوحين",backup:"نسخة احتياطية واسترجاع",copy:"انسخ النسخة",restore:"استرجع من المربع",bad:"النص ده مش نسخة صالحة.",local:"البيانات محفوظة على الجهاز ده وفي حسابك السحابي. النسخة الاحتياطية اختيارية.",empty:"لسه مفيش"}};
 const DEMO={demo:true,
 leads:[["Ahmed","Instagram","Muscle gain","New"],["Mona","Referral","Knee-friendly training","Chat"],["Karim","Gym floor","Fat loss","Offer"],["Youssef","Instagram","Back pain, return to lifting","Won"]].map(a=>({name:a[0],source:a[1],goal:a[2],stage:a[3]})),
 content:[{title:"Knee pain in squats",type:"expert",views:4200,msgs:6},{title:"Client progress story",type:"trust",views:2600,msgs:5},{title:"Free assessment offer",type:"leads",views:1800,msgs:9}],
@@ -139,7 +139,7 @@ clients:[{name:"Youssef",adh:85,pain:2,days:20},{name:"Sara",adh:60,pain:1,days:
 const KEY="sshq";let S=JSON.parse(JSON.stringify(DEMO)),lang="en",view="exec",armed=false;
 const valid=d=>d&&["leads","content","money","tasks","clients"].every(k=>Array.isArray(d[k]));
 try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=d;lang=localStorage.getItem(KEY+"l")||"en"}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"l",lang);localStorage.setItem(KEY+"at",String(Date.now()))}catch(e){};queuePush()};
+const save=(touch)=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"l",lang);if(touch)localStorage.setItem(KEY+"at",String(Date.now()))}catch(e){};if(touch)queuePush()};
 const t=k=>T[lang][k]??k, esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const sum=(a,f)=>a.reduce((n,x)=>n+(+f(x)||0),0), pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
 const flag=c=>c.pain>=4?"urgent":(c.adh<70||c.days<=7)?"watch":"ok";
@@ -152,7 +152,7 @@ const table=(heads,rows)=>`<div class="card tw"><table><thead><tr>${heads.map(h=
 function stats(){const won=S.leads.filter(l=>l.stage=="Won").length,inc=sum(S.money.filter(m=>m.kind=="income"),m=>m.amount),exp=sum(S.money.filter(m=>m.kind=="expense"),m=>m.amount);return{won,inc,exp,net:inc-exp,flagged:S.clients.filter(c=>flag(c)!="ok")}}
 const V={
 exec(){const s=stats(),open=S.leads.length-s.won;const p=[...s.flagged.sort((a,b)=>b.pain-a.pain).map(c=>`<li><b dir="auto">${esc(c.name)}</b>: ${t(flag(c))}</li>`),open?`<li>${t("follow")} (${open})</li>`:""].join("");
-return kpis([["active",S.clients.length],["conv",pct(s.won,S.leads.length)],["net",s.net,s.net<0?"bad":"good"],["risk",s.flagged.length,s.flagged.length?"bad":""]])+`<div class="card"><h3>${t("priority")}</h3>${p?`<ul>${p}</ul>`:`<p>${t("none")}</p>`}</div><details class="card"><summary>${t("backup")}</summary><p class="lbl">${t("local")}</p><textarea id="bk" aria-label="${t("backup")}"></textarea><div class="row"><button class="b" id="copy">${t("copy")}</button><button class="b" id="restore">${t("restore")}</button><span id="msg" class="bad"></span></div></details>`},
+return kpis([["active",S.clients.length],["conv",pct(s.won,S.leads.length)],["net",s.net,s.net<0?"bad":"good"],["risk",s.flagged.length,s.flagged.length?"bad":""]])+`<div class="card"><h3>${t("priority")}</h3>${p?`<ul>${p}</ul>`:`<p>${t("none")}</p>`}</div><details class="card"><summary>${t("backup")}</summary><p class="lbl">${t("local")}</p><textarea id="bk" aria-label="${t("backup")}"></textarea><div class="row"><button class="b" id="copy">${t("copy")}</button><button class="b" id="restore">${t("restore")}</button><span id="msg" class="bad"></span></div>${prevRow()}</details>`},
 sales(){const s=stats();return kpis([["total",S.leads.length],["open",S.leads.length-s.won],["Won",s.won],["conv",pct(s.won,S.leads.length)]])+form("leads",inp("name")+inp("source")+inp("goal"))+board("leads",["New","Chat","Offer","Won"])},
 mkt(){const v=sum(S.content,c=>c.views),m=sum(S.content,c=>c.msgs),types=["leads","trust","expert"],by=types.map(k=>sum(S.content.filter(c=>c.type==k),c=>c.msgs)),max=Math.max(1,...by);
 return kpis([["posts",S.content.length],["views",v],["msgs",m],["rate",v?(m/v*1000).toFixed(1):"–"]])+`<div class="card"><h3>${t("bytype")}</h3>${types.map((k,i)=>`<div class="bar"><span>${t(k)}</span><div><i style="width:${by[i]/max*100}%"></i></div><span>${by[i]}</span></div>`).join("")}</div>`+form("content",inp("title")+`<select id="f-type" name="type" aria-label="${t("type")}">${types.map(k=>`<option value="${k}">${t(k)}</option>`).join("")}</select>`+inp("views","number",'min="0"')+inp("msgs","number",'min="0"'))+table(["title","type","views","msgs",""],S.content.map((c,i)=>[esc(c.title),t(c.type),+c.views,+c.msgs,x("content",i)]))},
@@ -165,28 +165,31 @@ document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl"
 nav.innerHTML=`<div class="brand">Science<b>.</b> Strength<b>.</b></div>${ids.map(i=>`<button data-view="${i}" ${i==view?'aria-current="page"':""}>${t(i)}</button>`).join("")}<div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k==lang}">${l}</button>`).join("")}</div>`;
 main.innerHTML=`<header><h1>${t(view)}</h1><p class="sub">${t("s"+view)}</p></header>${cloudCard()}${S.demo?`<div class="note"><span>${t("demo")}</span><button class="b s" id="clear">${t(armed?"sure":"clear")}</button></div>`:""}${V[view]()}`}
 const nav=document.getElementById("nav"),main=document.getElementById("main");
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;let touched=false;
 if(d.view){view=d.view;history.replaceState(null,"","#"+view)}
 else if(d.lang)lang=d.lang;
-else if(d.del){const[l,i]=d.del.split(":");S[l].splice(+i,1)}
-else if(d.mv){const[l,i,s]=d.mv.split(":");S[l][+i].stage=s}
-else if(b.id=="clear"){if(armed){S={demo:false,leads:[],content:[],money:[],tasks:[],clients:[]};armed=false}else armed=true}
+else if(d.del){const[l,i]=d.del.split(":");S[l].splice(+i,1);touched=true}
+else if(d.mv){const[l,i,s]=d.mv.split(":");S[l][+i].stage=s;touched=true}
+else if(b.id=="clear"){if(armed){S={demo:false,leads:[],content:[],money:[],tasks:[],clients:[]};armed=false;touched=true}else armed=true}
 else if(b.id=="copy"){const a=document.getElementById("bk");a.value=JSON.stringify(S);a.select();navigator.clipboard?.writeText(a.value).catch(()=>{});return}
-else if(b.id=="restore"){try{const n=JSON.parse(document.getElementById("bk").value);if(!valid(n))throw 0;S=n}catch(_){document.getElementById("msg").textContent=t("bad");return}}
+else if(b.id=="restore"){try{const n=JSON.parse(document.getElementById("bk").value);if(!valid(n))throw 0;S=n;touched=true}catch(_){document.getElementById("msg").textContent=t("bad");return}}
+else if(b.id=="prevrestore"){const p=prevCloud();if(p&&valid(p.data)){S=p.data;touched=true}}
 else if(b.id=="signout"){signOut();return}
-else return;save();render()});
+else return;save(touched);render()});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="otp"){sendCode();return}if(e.target.id==="otp2"){verifyCode();return}const l=e.target.dataset.list,o=Object.fromEntries(new FormData(e.target));
 ["views","msgs","amount","adh","pain","days"].forEach(k=>{if(k in o)o[k]=+o[k]});
-if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";S[l].push(o);save();render()});
+if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";S[l].push(o);save(1);render()});
 /* ================= Cloud sync (Supabase) ================= */
 const SB_URL="https://awlxiofbibqfvxnnjynp.supabase.co";
 const SB_KEY="sb_publishable_ptyd3GkfaUxxDn_o1Y3oUg_kgsgERL5";
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 let session=null,syncMsg="",otpEmail="",codeSent=false,pushTimer=null,busy=false;
-Object.assign(T.en,{cloud:"Cloud sync",cloudhint:"Sign in with your email once. Your data then follows you to any device, and stays on this device so it keeps working offline.",sendcode:"Send code",signin:"Sign in",code:"Code from the email",sent:"Email sent. Tap the link in it, or paste the code here.",synced:"Synced",syncing:"Saving...",offline:"Offline, saved on this device",signout:"Sign out",signedas:"Signed in as",sending:"Sending..."});
-Object.assign(T.ar,{cloud:"المزامنة السحابية",cloudhint:"سجّل دخول بإيميلك مرة واحدة. بعدها بياناتك بتمشي معاك على أي جهاز، وبتفضل على الجهاز ده كمان فبتشتغل من غير نت.",sendcode:"ابعت الكود",signin:"دخول",code:"الكود من الإيميل",sent:"بعتنالك إيميل. اضغط اللينك اللي جواه، أو الصق الكود هنا.",synced:"متزامن",syncing:"بيتحفظ...",offline:"مش متصل، محفوظ على الجهاز",signout:"خروج",signedas:"مسجل دخول بـ",sending:"بيبعت..."});
+Object.assign(T.en,{cloud:"Cloud sync",cloudhint:"Sign in with your email once. Your data then follows you to any device, and stays on this device so it keeps working offline.",sendcode:"Send code",signin:"Sign in",code:"Code from the email",sent:"Email sent. Tap the link in it, or paste the code here.",synced:"Synced",syncing:"Saving...",offline:"Offline, saved on this device",signout:"Sign out",signedas:"Signed in as",sending:"Sending...",prevcloud:"Previous cloud copy from",prevrestore:"Restore previous"});
+Object.assign(T.ar,{cloud:"المزامنة السحابية",cloudhint:"سجّل دخول بإيميلك مرة واحدة. بعدها بياناتك بتمشي معاك على أي جهاز، وبتفضل على الجهاز ده كمان فبتشتغل من غير نت.",sendcode:"ابعت الكود",signin:"دخول",code:"الكود من الإيميل",sent:"بعتنالك إيميل. اضغط اللينك اللي جواه، أو الصق الكود هنا.",synced:"متزامن",syncing:"بيتحفظ...",offline:"مش متصل، محفوظ على الجهاز",signout:"خروج",signedas:"مسجل دخول بـ",sending:"بيبعت...",prevcloud:"نسخة السحابة السابقة من",prevrestore:"استرجع النسخة السابقة"});
 const stamp=()=>+(localStorage.getItem(KEY+"at")||0);
 function setMsg(m){syncMsg=m;const el=document.getElementById("cloudmsg");if(el)el.textContent=m;}
+function prevCloud(){try{return JSON.parse(localStorage.getItem(KEY+"bak")||"null")}catch(e){return null}}
+function prevRow(){const p=prevCloud();if(!p)return "";return `<p class="lbl">${t("prevcloud")} <bdi dir="ltr">${new Date(p.at).toLocaleString()}</bdi> <button class="b s" id="prevrestore">${t("prevrestore")}</button></p>`;}
 function cloudCard(){
 if(!sb)return "";
 if(!session)return `<div class="card"><h3>${t("cloud")}</h3><p class="lbl">${t("cloudhint")}</p><form id="otp" class="row"><input id="otp-email" type="email" value="${esc(otpEmail)}" placeholder="you@example.com" aria-label="Email" required><button class="b p" type="submit">${t("sendcode")}</button></form><form id="otp2" class="row" ${codeSent?"":"hidden"}><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" placeholder="${t("code")}" aria-label="${t("code")}"><button class="b" type="submit">${t("signin")}</button></form><p class="lbl" id="cloudmsg">${esc(syncMsg)}</p></div>`;
@@ -195,6 +198,7 @@ async function pushRemote(){
 if(!sb||!session||busy)return;
 if(S.demo){setMsg(t("synced"));return}
 busy=true;const now=Date.now();
+try{const {data:prevRow}=await sb.from("dashboard").select("data").eq("user_id",session.user.id).maybeSingle();if(prevRow&&prevRow.data)localStorage.setItem(KEY+"bak",JSON.stringify({at:now,data:prevRow.data}))}catch(e){}
 const {error}=await sb.from("dashboard").upsert({user_id:session.user.id,data:S,updated_at:new Date(now).toISOString()},{onConflict:"user_id"});
 busy=false;
 if(error){setMsg(t("offline"));return}
@@ -207,7 +211,7 @@ const {data,error}=await sb.from("dashboard").select("data,updated_at").eq("user
 if(error){setMsg(t("offline"));return}
 if(data&&data.data&&valid(data.data)){
 const remoteAt=Date.parse(data.updated_at)||0;
-if(remoteAt>stamp()+1000){S=data.data;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"at",String(remoteAt))}catch(e){}setMsg(t("synced"));render();return;}}
+if(remoteAt>=stamp()){S=data.data;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"at",String(remoteAt))}catch(e){}setMsg(t("synced"));render();return;}}
 setMsg(t("synced"));await pushRemote();}
 async function sendCode(){
 if(!sb)return;
