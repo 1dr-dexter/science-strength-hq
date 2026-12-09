@@ -29,10 +29,12 @@ python3 -m http.server 8000
 ## Structure
 ```
 index.html   the whole app
+assets/      brand art used as the full-screen background (phone and laptop crops)
 README.md    this file
 ```
 
 ## Notes
+- The brand art is the page background: one fixed layer behind the whole app, portrait crop on phones and a wide crop on laptops, with a navy scrim so text keeps its contrast. It is decoration only; every number and form sits on a card above it.
 - Fonts load from Google Fonts (Cairo, Space Grotesk, Inter). Offline, the page falls back to system fonts.
 - The pain and adherence flags are placeholder thresholds, not a clinical guideline. Set them to your own protocol.
 

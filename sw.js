@@ -1,5 +1,5 @@
-const CACHE_NAME = "science-strength-hq-shell-v2-20261209";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./favicon.ico", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon-180.png", "./icons/favicon-32x32.png", "./icons/favicon-16x16.png"];
+const CACHE_NAME = "science-strength-hq-shell-v4-20261209";
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./favicon.ico", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon-180.png", "./icons/favicon-32x32.png", "./icons/favicon-16x16.png", "./assets/brand-bg-phone.jpg", "./assets/brand-bg-wide.jpg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
