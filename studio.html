@@ -181,7 +181,7 @@ function paint(){
   $("gateTitle").textContent=t("needLogin");$("gateHint").textContent=t("needLoginHint");$("gateLink").textContent=t("openDash");
   const tabs=["approval","all","ready","draft"].map(k=>`<button data-view="${k}" aria-current="${k===view?"page":"false"}">${t(k)}</button>`).join("");
   $("nav").innerHTML=`<div class="brand">DR<b>.</b>MAGED MEDIA</div>${tabs}
-    <a class="back" href="./index.html">← ${t("back2")}</a>
+    <a class="back" href="./index.html">${lang==="ar"?"→":"←"} ${t("back2")}</a>
     <div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k===lang}">${l}</button>`).join("")}</div>`;
   render();
 }
