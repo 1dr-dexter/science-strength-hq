@@ -216,7 +216,7 @@ if(h.length&&JSON.stringify(h[0].data)===JSON.stringify(data))return;
 h.unshift({at:Date.now(),data:data});S.history=h.slice(0,HIST_MAX);histMsg="";}
 function histBlock(){
 const h=snapshots(),cnt=(d,k)=>Array.isArray(d&&d[k])?d[k].length:0;
-const when=a=>new Date(a).toLocaleString(lang=="ar"?"ar-EG":undefined,{dateStyle:"medium",timeStyle:"short"});
+const when=a=>new Date(a).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
 const u=(n,sg,pl)=>n+" "+t(n===1?sg:pl);
 const summary=d=>[u(cnt(d,"leads"),"u_lead","u_leads"),u(cnt(d,"content"),"u_post","u_posts"),u(cnt(d,"tasks"),"u_task","u_tasks"),u(cnt(d,"clients"),"u_client","u_clients")].join(" · ");
 const rows=h.map((s,i)=>`<li><span><b class="when" dir="ltr">${when(s.at)}</b> <span class="lbl">${summary(s.data)}</span></span><button class="b s" data-hist="${i}">${t(armHist===i?"histagain":"histrestore")}</button></li>`).join("");
