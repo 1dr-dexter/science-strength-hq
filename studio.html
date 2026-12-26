@@ -136,7 +136,9 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--glass-in);bo
   .results{grid-template-columns:minmax(0,1fr)}
   .agents{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .bar .tabs{display:flex}
-  .primary{padding:13px 16px}
+  .primary{padding:0;width:54px;height:54px;border-radius:50%;justify-content:center;flex:0 0 auto}
+  .primary span{display:none}
+  body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   h1{font-size:20px}
 }
 </style>
@@ -250,6 +252,7 @@ const T={
   quota:"خلصت حصة النهارده من Gemini. جرّب تاني بكرة.",aiFail:"الذكاء الاصطناعي مش راضي يرد دلوقتي.",
   saved:"اتحفظ على العنصر",copyPrompt:"انسخ البرومبت",noNumbers:"مفيش أرقام حقيقية لسه.",
   tabHome:"الرئيسية",tabContent:"المحتوى",tabResults:"النتائج",tabTeam:"الفريق",
+  sumAll:"محتوى",sumWins:"اتنشر النهارده",sumApproval:"مستني موافقة",
   angles:"٣ زوايا",script:"اسكريبت ريل",thumb:"ثامبنيل",numbers:"مراجعة الأرقام",ads:"خطة إعلان",priority:"أولويات النهارده",
   anglesD:"زوايا تسويقية لعرض الأسبوع",scriptD:"اسكريبت ٣٠ ثانية + كابشن",thumbD:"برومبت ثامبنيل ٩:١٦",numbersD:"أكمّل إيه وأوقف إيه",adsD:"خطة اختبار إعلان صغيرة",priorityD:"رتّب مهام النهارده",
   alertLate:"عندك {n} حاجة فات ميعادها. افتحها وظبط الميعاد أو خلّصها.",alertReady:"{n} فيديو جاهز للنشر ومستني بس تنزّلهم.",
@@ -267,6 +270,7 @@ const T={
   quota:"Gemini's free quota for today is gone. Try again tomorrow.",aiFail:"The AI is not answering right now.",
   saved:"Saved to the item",copyPrompt:"Copy the prompt",noNumbers:"No real numbers yet.",
   tabHome:"Home",tabContent:"Content",tabResults:"Results",tabTeam:"Team",
+  sumAll:"items",sumWins:"published today",sumApproval:"waiting for approval",
   angles:"3 angles",script:"Reel script",thumb:"Thumbnail",numbers:"Numbers review",ads:"Ad test plan",priority:"Today's priorities",
   anglesD:"Marketing angles for this week",scriptD:"30-second script plus caption",thumbD:"9:16 thumbnail prompt",numbersD:"What to keep and what to stop",adsD:"A small ad test plan",priorityD:"Order today's tasks",
   alertLate:"{n} item(s) are past their date. Open them and fix the date or finish them.",alertReady:"{n} video(s) are ready and just need publishing.",
@@ -335,7 +339,7 @@ function render(){
     <span class="itile ${c.tint}" aria-hidden="true">${ICON[c.icon]}</span>
     <span class="name">${t(c.k)}</span>
     <span class="cap">${t(c.cap)}</span></button>`).join("");
-  $("summary").innerHTML=`${count("all")} ${t("all")} · ${count("wins")} ${t("wins")} · ${count("approval")} ${t("approval")}<span class="rule"></span>`;
+  $("summary").innerHTML=`${count("all")} ${t("sumAll")} · ${count("wins")} ${t("sumWins")} · ${count("approval")} ${t("sumApproval")}<span class="rule"></span>`;
 
   // results block
   const res=[
