@@ -176,6 +176,9 @@ const sameData=(a,b)=>{if(!a||!b)return false;const strip=d=>{const c=JSON.parse
 const counts=d=>{const o={};ITEM_KEYS.forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k].length:0);return o};
 const totalOf=d=>ITEM_KEYS.reduce((n,k)=>n+counts(d)[k],0);
 const docOf=o=>{if(!o||typeof o!=="object")return null;if(o.data&&valid(o.data))return o.data;if(valid(o))return o;return null};
+/* A backup that carries no version list (an old copy, or a pasted one) must not wipe the versions that are
+   already there: the incoming data replaces the live entries, and the history it did not bring is kept. */
+function keepHistory(next,prevHist){if((!Array.isArray(next.history)||!next.history.length)&&prevHist.length)next.history=prevHist;return next}
 const MIGRATIONS={2:d=>{if(!Array.isArray(d.history))d.history=[];return d}};
 function migrate(d){
 if(!d||typeof d!=="object")return d;
@@ -241,7 +244,7 @@ openDlg(`<h3 id="dlgt">${t("impt")}</h3><p><b dir="ltr">${esc(file.name)}</b></p
 [{k:"cancel",label:t("cancel")},{k:"ok",label:t("impgo"),cls:"p"}]);
 dlgDone=k=>{if(k!=="ok")return;
 const before=JSON.parse(JSON.stringify(S));
-S=migrate(JSON.parse(JSON.stringify(data)));S.rev=baseRev;
+S=keepHistory(migrate(JSON.parse(JSON.stringify(data))),snapshots().slice());S.rev=baseRev;
 save(1,before,true);render();
 const m=document.getElementById("msg");if(m){m.className="good";m.textContent=t("impdone")}}};
 rd.readAsText(file)}
@@ -293,8 +296,8 @@ else if(d.del){const[l,i]=d.del.split(":");S[l].splice(+i,1);touched=true}
 else if(d.mv){const[l,i,s]=d.mv.split(":");S[l][+i].stage=s;touched=true}
 else if(b.id=="clear"){if(armed){S={demo:false,leads:[],content:[],money:[],tasks:[],clients:[],rev:baseRev,schemaVersion:SCHEMA};armed=false;touched=true;force=true}else armed=true}
 else if(b.id=="copy"){const a=document.getElementById("bk");a.value=JSON.stringify(S);a.select();navigator.clipboard?.writeText(a.value).catch(()=>{});return}
-else if(b.id=="restore"){try{const n=docOf(JSON.parse(document.getElementById("bk").value));if(!n)throw 0;S=migrate(JSON.parse(JSON.stringify(n)));touched=true}catch(_){document.getElementById("msg").textContent=t("bad");return}}
-else if(b.id=="prevrestore"){const p=prevCloud();if(p&&valid(p.data)){S=migrate(JSON.parse(JSON.stringify(p.data)));touched=true}}
+else if(b.id=="restore"){try{const n=docOf(JSON.parse(document.getElementById("bk").value));if(!n)throw 0;S=keepHistory(migrate(JSON.parse(JSON.stringify(n))),snapshots().slice());touched=true}catch(_){document.getElementById("msg").textContent=t("bad");return}}
+else if(b.id=="prevrestore"){const p=prevCloud();if(p&&valid(p.data)){S=keepHistory(migrate(JSON.parse(JSON.stringify(p.data))),snapshots().slice());touched=true}}
 else if(d.hist!==undefined){const i=+d.hist,it=snapshots()[i];if(!it||!valid(it.data))return;
 if(armHist!==i){armHist=i;document.querySelectorAll("[data-hist]").forEach(x=>{x.textContent=t(+x.dataset.hist===i?"histagain":"histrestore")});return}
 armHist=-1;const keep=snapshots().slice();S=migrate(JSON.parse(JSON.stringify(it.data)));S.history=keep;S.schemaVersion=SCHEMA;touched=true;
