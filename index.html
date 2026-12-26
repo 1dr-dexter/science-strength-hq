@@ -212,9 +212,9 @@ openDlg(`<h3 id="dlgt">${t("conft")}</h3><p>${t("confp")}</p><p class="lbl">${t(
 dlgDone=k=>{
 if(k==="newer"){const keep=(!S.demo&&totalOf(S))?snapData(S):null;S=migrate(JSON.parse(JSON.stringify(c.data)));
 if(keep&&valid(keep))S.history=[{at:Date.now(),data:keep},...snapshots()].slice(0,HIST_MAX);
-baseRev=revOf(c.data);baseAt=c.at;conflict=null;persist();setMsg(t("confdone"));render();return}
+baseRev=revOf(c.data);baseAt=c.at;conflict=null;persist();setKey("confdone");render();return}
 if(k==="mine"){S.history=[{at:Date.now(),data:snapData(c.data)},...snapshots()].slice(0,HIST_MAX);
-baseRev=revOf(c.data);conflict=null;shrinkOk=true;persist();setMsg(t("confkept"));pushRemote(true);render();return}}}
+baseRev=revOf(c.data);conflict=null;shrinkOk=true;persist();setKey("confkept");pushRemote(true);render();return}}}
 function exportFile(){
 const now=new Date(),p2=n=>String(n).padStart(2,"0");
 const name="dr-maged-media-"+now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate())+"-"+p2(now.getHours())+p2(now.getMinutes())+".json";
@@ -243,7 +243,7 @@ save(1,before,true);render();
 const m=document.getElementById("msg");if(m){m.className="good";m.textContent=t("impdone")}}};
 rd.readAsText(file)}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="importfile"){const f=e.target.files&&e.target.files[0];e.target.value="";importFile(f)}});
-addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const d=JSON.parse(e.newValue);if(revOf(d)>revOf(S))setMsg(t("stale"))}catch(_){}});
+addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const d=JSON.parse(e.newValue);if(revOf(d)>revOf(S))setKey("stale")}catch(_){}});
 try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=migrate(d);lang=localStorage.getItem(KEY+"l")||"en"}catch(e){}
 const save=(touch,prev,force)=>{
 if(touch&&!force){
@@ -307,11 +307,14 @@ if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";const before=JSON.parse
 const SB_URL="https://awlxiofbibqfvxnnjynp.supabase.co";
 const SB_KEY="sb_publishable_ptyd3GkfaUxxDn_o1Y3oUg_kgsgERL5";
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
-let session=null,syncMsg="",otpEmail="",codeSent=false,pushTimer=null,busy=false;
+let session=null,syncMsg="",syncKey="",otpEmail="",codeSent=false,pushTimer=null,busy=false;
 Object.assign(T.en,{cloud:"Cloud sync",cloudhint:"Sign in with your email once. Your data then follows you to any device, and stays on this device so it keeps working offline.",sendcode:"Send code",signin:"Sign in",code:"Code from the email",sent:"Email sent. Tap the link in it, or paste the code here.",synced:"Synced",syncing:"Saving...",offline:"Offline, saved on this device",signout:"Sign out",signedas:"Signed in as",sending:"Sending...",prevcloud:"Previous cloud copy from",prevrestore:"Restore previous"});
 Object.assign(T.ar,{cloud:"المزامنة السحابية",cloudhint:"سجّل دخول بإيميلك مرة واحدة. بعدها بياناتك بتمشي معاك على أي جهاز، وبتفضل على الجهاز ده كمان فبتشتغل من غير نت.",sendcode:"ابعت الكود",signin:"دخول",code:"الكود من الإيميل",sent:"بعتنالك إيميل. اضغط اللينك اللي جواه، أو الصق الكود هنا.",synced:"متزامن",syncing:"بيتحفظ...",offline:"مش متصل، محفوظ على الجهاز",signout:"خروج",signedas:"مسجل دخول بـ",sending:"بيبعت...",prevcloud:"نسخة السحابة السابقة من",prevrestore:"استرجع النسخة السابقة"});
 const stamp=()=>+(localStorage.getItem(KEY+"at")||0);
-function setMsg(m){syncMsg=m;const el=document.getElementById("cloudmsg");if(el)el.textContent=m;}
+function setMsg(m){syncMsg=m;syncKey="";const el=document.getElementById("cloudmsg");if(el)el.textContent=m;}
+/* Status lines are stored as a translation key, so switching English/Arabic re-reads them in the new language
+   instead of leaving a sentence behind in the old one. Raw server text still goes through setMsg. */
+function setKey(k){syncKey=k;syncMsg="";const el=document.getElementById("cloudmsg");if(el)el.textContent=t(k)}
 function prevCloud(){try{return JSON.parse(localStorage.getItem(KEY+"bak")||"null")}catch(e){return null}}
 function prevRow(){const p=prevCloud();if(!p)return "";return `<p class="lbl">${t("prevcloud")} <bdi dir="ltr">${new Date(p.at).toLocaleString()}</bdi> <button class="b s" id="prevrestore">${t("prevrestore")}</button></p>`;}
 /* ================= Version history =================
@@ -339,7 +342,7 @@ return `<div class="hist"><h3>${t("hist")}</h3><p class="lbl">${t("histhint")}</
 function cloudCard(){
 if(!sb)return "";
 if(!session)return `<div class="card"><h3>${t("cloud")}</h3><p class="lbl">${t("cloudhint")}</p><form id="otp" class="row"><input id="otp-email" type="email" value="${esc(otpEmail)}" placeholder="you@example.com" aria-label="Email" required><button class="b p" type="submit">${t("sendcode")}</button></form><form id="otp2" class="row" ${codeSent?"":"hidden"}><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" placeholder="${t("code")}" aria-label="${t("code")}"><button class="b" type="submit">${t("signin")}</button></form><p class="lbl" id="cloudmsg">${esc(syncMsg)}</p></div>`;
-return `<div class="card"><h3>${t("cloud")}</h3><p class="lbl">${t("signedas")} <bdi dir="ltr">${esc(session.user.email||"")}</bdi> · <span id="cloudmsg">${esc(syncMsg||t("synced"))}</span> <button class="b s" id="signout">${t("signout")}</button></p></div>`;}
+return `<div class="card"><h3>${t("cloud")}</h3><p class="lbl">${t("signedas")} <bdi dir="ltr">${esc(session.user.email||"")}</bdi> · <span id="cloudmsg">${esc(syncKey?t(syncKey):(syncMsg||t("synced")))}</span> <button class="b s" id="signout">${t("signout")}</button></p></div>`;}
 async function readRemote(){
 const {data,error}=await sb.from("dashboard").select("data,updated_at").eq("user_id",session.user.id).maybeSingle();
 if(error)return {error};
@@ -349,16 +352,16 @@ return {row:data||null}}
    written and the tab stops instead of overwriting a newer copy. */
 async function pushRemote(force){
 if(!sb||!session||busy)return;
-if(S.demo){setMsg(t("synced"));return}
+if(S.demo){setKey("synced");return}
 busy=true;const now=Date.now();let done=false;conflict=null;
 try{
 for(let attempt=0;attempt<2&&!done;attempt++){
 const {row,error}=await readRemote();
-if(error){setMsg(t("offline"));break}
+if(error){setKey("offline");break}
 const rrev=row&&row.data?revOf(row.data):0;
 if(row&&row.data){
 try{localStorage.setItem(KEY+"bak",JSON.stringify({at:now,data:row.data}))}catch(e){}
-if(rrev>baseRev&&!force){conflict={data:row.data,rev:rrev,at:row.updated_at};setMsg(t("conflictmsg"));askConflict();break}
+if(rrev>baseRev&&!force){conflict={data:row.data,rev:rrev,at:row.updated_at};setKey("conflictmsg");askConflict();break}
 if(!shrinkOk&&!force){const g=shrinkLoss(S,row.data);if(g){askShrink(g,()=>{shrinkOk=true;pushRemote(true)});break}}
 }
 const next=JSON.parse(JSON.stringify(S));next.rev=rrev+1;next.schemaVersion=SCHEMA;
@@ -368,46 +371,46 @@ const res=!row
 : row.updated_at
 ? await sb.from("dashboard").update(payload).eq("user_id",session.user.id).eq("updated_at",row.updated_at).select("user_id")
 : await sb.from("dashboard").update(payload).eq("user_id",session.user.id).select("user_id");
-if(res.error){setMsg(t("offline"));break}
+if(res.error){setKey("offline");break}
 if(res.data&&res.data.length){done=true;baseRev=rrev+1;baseAt=payload.updated_at;S.rev=next.rev;
 try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"at",String(now))}catch(e){}
-setMsg(t("synced"))}
+setKey("synced")}
 }
-if(!done&&!conflict)setMsg(t("offline"));
-}catch(e){setMsg(t("offline"))}finally{busy=false}}
-function queuePush(){if(!sb||!session)return;clearTimeout(pushTimer);setMsg(t("syncing"));pushTimer=setTimeout(pushRemote,1200);}
+if(!done&&!conflict)setKey("offline");
+}catch(e){setKey("offline")}finally{busy=false}}
+function queuePush(){if(!sb||!session)return;clearTimeout(pushTimer);setKey("syncing");pushTimer=setTimeout(pushRemote,1200);}
 async function pullRemote(){
 if(!sb||!session)return;
 const {row,error}=await readRemote();
-if(error){setMsg(t("offline"));return}
+if(error){setKey("offline");return}
 if(row&&row.data&&valid(row.data)){
 const rrev=revOf(row.data),lrev=revOf(S);
 if(rrev>lrev){
 const keep=(!S.demo&&totalOf(S))?snapData(S):null;
 S=migrate(JSON.parse(JSON.stringify(row.data)));
 if(keep&&valid(keep))S.history=[{at:Date.now(),data:keep},...snapshots()].slice(0,HIST_MAX);
-baseRev=rrev;baseAt=row.updated_at;persist();setMsg(t("synced"));render();return}
+baseRev=rrev;baseAt=row.updated_at;persist();setKey("synced");render();return}
 baseRev=Math.max(rrev,lrev);baseAt=row.updated_at;
 if(rrev<lrev){await pushRemote();return}
 if(stamp()>Date.parse(row.updated_at||0)){await pushRemote();return}
-setMsg(t("synced"));return}
-setMsg(t("synced"));await pushRemote();}
+setKey("synced");return}
+setKey("synced");await pushRemote();}
 async function sendCode(){
 if(!sb)return;
 const f=document.getElementById("otp-email");const email=((f&&f.value)||otpEmail).trim();
 if(!email)return;
-otpEmail=email;setMsg(t("sending"));
+otpEmail=email;setKey("sending");
 const {error}=await sb.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
 if(error){setMsg(error.message);return}
-codeSent=true;render();setMsg(t("sent"));}
+codeSent=true;render();setKey("sent");}
 async function verifyCode(){
 if(!sb)return;
 const f=document.getElementById("otp-code");const token=((f&&f.value)||"").trim();
-if(!token){setMsg(t("sent"));return}
+if(!token){setKey("sent");return}
 const {data,error}=await sb.auth.verifyOtp({email:otpEmail,token:token,type:"email"});
 if(error){setMsg(error.message);return}
 session=data.session;codeSent=false;render();await pullRemote();}
-async function signOut(){if(!sb)return;await sb.auth.signOut();session=null;syncMsg="";render();}
+async function signOut(){if(!sb)return;await sb.auth.signOut();session=null;syncMsg="";syncKey="";render();}
 async function initCloud(){
 if(!sb)return;
 const {data}=await sb.auth.getSession();session=data.session||null;render();
