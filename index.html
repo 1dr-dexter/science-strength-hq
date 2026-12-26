@@ -98,6 +98,11 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--fg);-webkit-box-shadow:0 0 
 /* Anything that is not inside a panel gets a surface of its own instead of sitting on the wordmark. */
 main>.lbl,.col>.lbl{background:rgba(6,11,24,.55);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;color:var(--onart-soft)}
 .note{background:rgba(6,11,24,.55)}
+/* Version history: one row per saved version, inside the backup panel. */
+.hist{margin-top:14px;border-top:1px solid var(--glass-in-line);padding-top:12px}
+.histlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.histlist li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--glass-in);border:1px solid var(--glass-in-line);border-radius:8px;padding:6px 10px}
+.histlist .when{font-variant-numeric:tabular-nums;font-weight:600}
 </style>
 </head>
 <body>
@@ -117,7 +122,7 @@ income:"Income",expense:"Expense",amount:"Amount (EGP)",desc:"Description",margi
 Todo:"To do",Doing:"Doing",Done:"Done",task:"Task",done:"Completion",
 adh:"Adherence %",pain:"Pain (0-10)",days:"Days to renewal",status:"Status",ok:"On track",watch:"Follow up",urgent:"Reassess",avg:"Average adherence",renew:"Renewals within 7 days",
 rule:"Flag rule (edit to match your protocol): pain 4 or more = reassess. Adherence under 70% or renewal within 7 days = follow up.",
-priority:"Today's priorities",none:"Nothing urgent.",follow:"Follow up with open leads",backup:"Backup and restore",copy:"Copy backup",restore:"Restore from box",bad:"That text is not a valid backup.",local:"Entries are saved on this device and in your cloud account. A backup copy is optional.",empty:"Nothing yet"},
+priority:"Today's priorities",none:"Nothing urgent.",follow:"Follow up with open leads",backup:"Backup and restore",copy:"Copy backup",restore:"Restore from box",bad:"That text is not a valid backup.",local:"Entries are saved on this device and in your cloud account. A backup copy is optional.",empty:"Nothing yet",hist:"Version history",histhint:"A copy of your data is saved automatically each time you change something: the state from just before the change. The last 10 are kept. Restoring one saves the current state first, so a restore can be undone.",histempty:"No saved versions yet.",histrestore:"Restore",histagain:"Press again",histdone:"Restored the version from",histclients:"clients"},
 ar:{exec:"نظرة عامة",sales:"المبيعات",mkt:"التسويق",fin:"الحسابات",ops:"التشغيل",sup:"متابعة العملاء",
 sexec:"البيزنس كله في شاشة واحدة.",ssales:"تابع كل عميل محتمل من أول رسالة لحد الدفع.",smkt:"أنهي محتوى بيجيب رسايل واتساب فعلًا.",sfin:"الداخل والخارج والصافي.",sops:"مهام الأسبوع اللي بتمشّي الشغل.",ssup:"المتابعات وإنذارات الألم وخطر عدم التجديد.",
 demo:"دي بيانات تجريبية. امسحها قبل ما تدخّل بياناتك.",clear:"امسح الكل",sure:"اضغط تاني للمسح",
@@ -129,7 +134,7 @@ income:"دخل",expense:"مصروف",amount:"المبلغ (ج.م)",desc:"الو�
 Todo:"مطلوب",Doing:"شغال عليها",Done:"خلصت",task:"المهمة",done:"نسبة الإنجاز",
 adh:"الالتزام ٪",pain:"الألم (٠-١٠)",days:"أيام على التجديد",status:"الحالة",ok:"ماشي تمام",watch:"كلّمه",urgent:"أعد التقييم",avg:"متوسط الالتزام",renew:"تجديدات خلال ٧ أيام",
 rule:"قاعدة التنبيه (عدّلها حسب البروتوكول بتاعك): ألم ٤ أو أكتر = أعد التقييم. التزام أقل من ٧٠٪ أو تجديد خلال ٧ أيام = كلّمه.",
-priority:"أولويات النهارده",none:"مفيش حاجة مستعجلة.",follow:"تابع العملاء المحتملين المفتوحين",backup:"نسخة احتياطية واسترجاع",copy:"انسخ النسخة",restore:"استرجع من المربع",bad:"النص ده مش نسخة صالحة.",local:"البيانات محفوظة على الجهاز ده وفي حسابك السحابي. النسخة الاحتياطية اختيارية.",empty:"لسه مفيش"}};
+priority:"أولويات النهارده",none:"مفيش حاجة مستعجلة.",follow:"تابع العملاء المحتملين المفتوحين",backup:"نسخة احتياطية واسترجاع",copy:"انسخ النسخة",restore:"استرجع من المربع",bad:"النص ده مش نسخة صالحة.",local:"البيانات محفوظة على الجهاز ده وفي حسابك السحابي. النسخة الاحتياطية اختيارية.",empty:"لسه مفيش",hist:"سجل النسخ",histhint:"بيتسجل نسخة أوتوماتيك كل مرة تعدّل حاجة: الحالة اللي كانت قبل التعديل. آخر ١٠ نسخ بتفضل محفوظة. ولما ترجع نسخة، الحالة الحالية بتتحفظ الأول، فتقدر ترجع في الاسترجاع كمان.",histempty:"لسه مفيش نسخ محفوظة.",histrestore:"استرجع",histagain:"اضغط تاني",histdone:"رجعت نسخة من",histclients:"عميل"}};
 const DEMO={demo:true,
 leads:[["Ahmed","Instagram","Muscle gain","New"],["Mona","Referral","Knee-friendly training","Chat"],["Karim","Gym floor","Fat loss","Offer"],["Youssef","Instagram","Back pain, return to lifting","Won"]].map(a=>({name:a[0],source:a[1],goal:a[2],stage:a[3]})),
 content:[{title:"Knee pain in squats",type:"expert",views:4200,msgs:6},{title:"Client progress story",type:"trust",views:2600,msgs:5},{title:"Free assessment offer",type:"leads",views:1800,msgs:9}],
@@ -139,7 +144,7 @@ clients:[{name:"Youssef",adh:85,pain:2,days:20},{name:"Sara",adh:60,pain:1,days:
 const KEY="sshq";let S=JSON.parse(JSON.stringify(DEMO)),lang="en",view="exec",armed=false;
 const valid=d=>d&&["leads","content","money","tasks","clients"].every(k=>Array.isArray(d[k]));
 try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=d;lang=localStorage.getItem(KEY+"l")||"en"}catch(e){}
-const save=(touch)=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"l",lang);if(touch)localStorage.setItem(KEY+"at",String(Date.now()))}catch(e){};if(touch)queuePush()};
+const save=(touch,prev)=>{if(touch)snapshotTake(prev);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"l",lang);if(touch)localStorage.setItem(KEY+"at",String(Date.now()))}catch(e){};if(touch)queuePush()};
 const t=k=>T[lang][k]??k, esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const sum=(a,f)=>a.reduce((n,x)=>n+(+f(x)||0),0), pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
 const flag=c=>c.pain>=4?"urgent":(c.adh<70||c.days<=7)?"watch":"ok";
@@ -152,7 +157,7 @@ const table=(heads,rows)=>`<div class="card tw"><table><thead><tr>${heads.map(h=
 function stats(){const won=S.leads.filter(l=>l.stage=="Won").length,inc=sum(S.money.filter(m=>m.kind=="income"),m=>m.amount),exp=sum(S.money.filter(m=>m.kind=="expense"),m=>m.amount);return{won,inc,exp,net:inc-exp,flagged:S.clients.filter(c=>flag(c)!="ok")}}
 const V={
 exec(){const s=stats(),open=S.leads.length-s.won;const p=[...s.flagged.sort((a,b)=>b.pain-a.pain).map(c=>`<li><b dir="auto">${esc(c.name)}</b>: ${t(flag(c))}</li>`),open?`<li>${t("follow")} (${open})</li>`:""].join("");
-return kpis([["active",S.clients.length],["conv",pct(s.won,S.leads.length)],["net",s.net,s.net<0?"bad":"good"],["risk",s.flagged.length,s.flagged.length?"bad":""]])+`<div class="card"><h3>${t("priority")}</h3>${p?`<ul>${p}</ul>`:`<p>${t("none")}</p>`}</div><details class="card"><summary>${t("backup")}</summary><p class="lbl">${t("local")}</p><textarea id="bk" aria-label="${t("backup")}"></textarea><div class="row"><button class="b" id="copy">${t("copy")}</button><button class="b" id="restore">${t("restore")}</button><span id="msg" class="bad"></span></div>${prevRow()}</details>`},
+return kpis([["active",S.clients.length],["conv",pct(s.won,S.leads.length)],["net",s.net,s.net<0?"bad":"good"],["risk",s.flagged.length,s.flagged.length?"bad":""]])+`<div class="card"><h3>${t("priority")}</h3>${p?`<ul>${p}</ul>`:`<p>${t("none")}</p>`}</div><details class="card"><summary>${t("backup")}</summary><p class="lbl">${t("local")}</p><textarea id="bk" aria-label="${t("backup")}"></textarea><div class="row"><button class="b" id="copy">${t("copy")}</button><button class="b" id="restore">${t("restore")}</button><span id="msg" class="bad"></span></div>${prevRow()}${histBlock()}</details>`},
 sales(){const s=stats();return kpis([["total",S.leads.length],["open",S.leads.length-s.won],["Won",s.won],["conv",pct(s.won,S.leads.length)]])+form("leads",inp("name")+inp("source")+inp("goal"))+board("leads",["New","Chat","Offer","Won"])},
 mkt(){const v=sum(S.content,c=>c.views),m=sum(S.content,c=>c.msgs),types=["leads","trust","expert"],by=types.map(k=>sum(S.content.filter(c=>c.type==k),c=>c.msgs)),max=Math.max(1,...by);
 return kpis([["posts",S.content.length],["views",v],["msgs",m],["rate",v?(m/v*1000).toFixed(1):"–"]])+`<div class="card"><h3>${t("bytype")}</h3>${types.map((k,i)=>`<div class="bar"><span>${t(k)}</span><div><i style="width:${by[i]/max*100}%"></i></div><span>${by[i]}</span></div>`).join("")}</div>`+form("content",inp("title")+`<select id="f-type" name="type" aria-label="${t("type")}">${types.map(k=>`<option value="${k}">${t(k)}</option>`).join("")}</select>`+inp("views","number",'min="0"')+inp("msgs","number",'min="0"'))+table(["title","type","views","msgs",""],S.content.map((c,i)=>[esc(c.title),t(c.type),+c.views,+c.msgs,x("content",i)]))},
@@ -165,7 +170,7 @@ document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl"
 nav.innerHTML=`<div class="brand">DR<b>.</b>MAGED MEDIA</div>${ids.map(i=>`<button data-view="${i}" ${i==view?'aria-current="page"':""}>${t(i)}</button>`).join("")}<div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k==lang}">${l}</button>`).join("")}</div>`;
 main.innerHTML=`<header><h1>${t(view)}</h1><p class="sub">${t("s"+view)}</p></header>${cloudCard()}${S.demo?`<div class="note"><span>${t("demo")}</span><button class="b s" id="clear">${t(armed?"sure":"clear")}</button></div>`:""}${V[view]()}`}
 const nav=document.getElementById("nav"),main=document.getElementById("main");
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;let touched=false;
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;let touched=false;const before=JSON.parse(JSON.stringify(S));
 if(d.view){view=d.view;history.replaceState(null,"","#"+view)}
 else if(d.lang)lang=d.lang;
 else if(d.del){const[l,i]=d.del.split(":");S[l].splice(+i,1);touched=true}
@@ -174,11 +179,15 @@ else if(b.id=="clear"){if(armed){S={demo:false,leads:[],content:[],money:[],task
 else if(b.id=="copy"){const a=document.getElementById("bk");a.value=JSON.stringify(S);a.select();navigator.clipboard?.writeText(a.value).catch(()=>{});return}
 else if(b.id=="restore"){try{const n=JSON.parse(document.getElementById("bk").value);if(!valid(n))throw 0;S=n;touched=true}catch(_){document.getElementById("msg").textContent=t("bad");return}}
 else if(b.id=="prevrestore"){const p=prevCloud();if(p&&valid(p.data)){S=p.data;touched=true}}
+else if(d.hist!==undefined){const i=+d.hist,it=snapshots()[i];if(!it||!valid(it.data))return;
+if(armHist!==i){armHist=i;render();return}
+armHist=-1;const keep=snapshots().slice();S=JSON.parse(JSON.stringify(it.data));S.history=keep;touched=true;
+save(touched,before);histMsg=t("histdone")+" "+new Date(it.at).toLocaleString();render();return}
 else if(b.id=="signout"){signOut();return}
-else return;save(touched);render()});
+else return;save(touched,before);render()});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="otp"){sendCode();return}if(e.target.id==="otp2"){verifyCode();return}const l=e.target.dataset.list,o=Object.fromEntries(new FormData(e.target));
 ["views","msgs","amount","adh","pain","days"].forEach(k=>{if(k in o)o[k]=+o[k]});
-if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";S[l].push(o);save(1);render()});
+if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";const before=JSON.parse(JSON.stringify(S));S[l].push(o);save(1,before);render()});
 /* ================= Cloud sync (Supabase) ================= */
 const SB_URL="https://awlxiofbibqfvxnnjynp.supabase.co";
 const SB_KEY="sb_publishable_ptyd3GkfaUxxDn_o1Y3oUg_kgsgERL5";
@@ -190,6 +199,25 @@ const stamp=()=>+(localStorage.getItem(KEY+"at")||0);
 function setMsg(m){syncMsg=m;const el=document.getElementById("cloudmsg");if(el)el.textContent=m;}
 function prevCloud(){try{return JSON.parse(localStorage.getItem(KEY+"bak")||"null")}catch(e){return null}}
 function prevRow(){const p=prevCloud();if(!p)return "";return `<p class="lbl">${t("prevcloud")} <bdi dir="ltr">${new Date(p.at).toLocaleString()}</bdi> <button class="b s" id="prevrestore">${t("prevrestore")}</button></p>`;}
+/* ================= Version history =================
+   Snapshots live in S.history, so they travel inside the same cloud record as the live data (and the same
+   localStorage copy). Each one is the state from just before a change, without its own history, so the list
+   cannot nest or grow without limit: the newest HIST_MAX are kept and older ones are dropped. */
+const HIST_MAX=10;let armHist=-1,histMsg="";
+const snapshots=()=>Array.isArray(S.history)?S.history:[];
+const snapData=d=>{const c=JSON.parse(JSON.stringify(d));delete c.history;delete c.demo;return c};
+function snapshotTake(prev){
+armHist=-1;
+if(!prev||prev.demo)return;
+const data=snapData(prev);if(!valid(data))return;
+const h=snapshots().slice();
+if(h.length&&JSON.stringify(h[0].data)===JSON.stringify(data))return;
+h.unshift({at:Date.now(),data:data});S.history=h.slice(0,HIST_MAX);histMsg="";}
+function histBlock(){
+const h=snapshots(),cnt=(d,k)=>Array.isArray(d&&d[k])?d[k].length:0;
+const when=a=>new Date(a).toLocaleString(lang=="ar"?"ar-EG":undefined,{dateStyle:"medium",timeStyle:"short"});
+const rows=h.map((s,i)=>`<li><span><b class="when" dir="ltr">${when(s.at)}</b> <span class="lbl">${cnt(s.data,"leads")} ${t("leads")} · ${cnt(s.data,"content")} ${t("posts")} · ${cnt(s.data,"tasks")} ${t("tasks")} · ${cnt(s.data,"clients")} ${t("histclients")}</span></span><button class="b s" data-hist="${i}">${t(armHist===i?"histagain":"histrestore")}</button></li>`).join("");
+return `<div class="hist"><h3>${t("hist")}</h3><p class="lbl">${t("histhint")}</p>${histMsg?`<p class="lbl">${esc(histMsg)}</p>`:""}${h.length?`<ul class="histlist">${rows}</ul>`:`<p class="lbl">${t("histempty")}</p>`}</div>`;}
 function cloudCard(){
 if(!sb)return "";
 if(!session)return `<div class="card"><h3>${t("cloud")}</h3><p class="lbl">${t("cloudhint")}</p><form id="otp" class="row"><input id="otp-email" type="email" value="${esc(otpEmail)}" placeholder="you@example.com" aria-label="Email" required><button class="b p" type="submit">${t("sendcode")}</button></form><form id="otp2" class="row" ${codeSent?"":"hidden"}><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" placeholder="${t("code")}" aria-label="${t("code")}"><button class="b" type="submit">${t("signin")}</button></form><p class="lbl" id="cloudmsg">${esc(syncMsg)}</p></div>`;

@@ -29,6 +29,7 @@ python3 -m http.server 8000
 ## Backups: what is true today
 - **Code** is versioned on GitHub (`1dr-dexter/science-strength-hq`, branch `main`); every change is a commit, and GitHub Pages redeploys from `main` on its own. A dated copy of the source also lives in Google Drive ("DR.MAGED MEDIA - source backup ...zip").
 - **Data** lives in the browser (`localStorage`, key `sshq`) and in Supabase (project `awlxiofbibqfvxnnjynp`, table `dashboard`). The app keeps the previous cloud copy in `localStorage` (`sshqbak`) and offers "Restore previous" on the Overview page.
+- **Version history (in the app, automatic, free):** every change stores the state from just before it inside the same cloud record as the live data (`data.history`). Overview -> Backup and restore -> Version history lists the last **10** with the date and time each was taken, and one tap restores one. A restore is itself a change, so the state it replaced is saved as the newest version: a restore can be undone. History travels with the data between phone and laptop, is included in **Copy backup**, and is capped at 10 so the record cannot grow without limit.
 - **Supabase's free plan has no automatic database backups**, and it pauses a project after a week of low activity (the data is kept, and a paused project can be restored for up to a year). So a data backup is either the **Copy backup** button on the Overview page (paste the JSON somewhere safe, or save it to Drive), or an upgrade to a paid Supabase plan for daily backups.
 
 ## Structure
@@ -51,4 +52,5 @@ README.md    this file
 - الأرقام والأسماء اللي في الملف أمثلة. اضغط **Clear all** قبل ما تدخل بياناتك.
 - البيانات بتتحفظ في المتصفح بس (localStorage) ومش بتتزامن بين الموبايل واللابتوب. استخدم **Backup and restore** من صفحة Overview للنقل بين الأجهزة.
 - الأداة دي شغل داخلي خاص، مش صفحة عامة للعملاء.
+- **سجل النسخ:** كل تعديل بيحفظ الحالة اللي كانت قبله جوه نفس السجل السحابي (`data.history`). في Overview > Backup and restore > Version history بتلاقي آخر ١٠ نسخ بتاريخ ووقت كل واحدة، وبضغطة ترجع أي واحدة. والاسترجاع نفسه بيتحفظ، فتقدر ترجع فيه. العدد محدود بـ١٠ عشان السجل ميكبرش بلا حدود.
 - عشان تعدّل من Antigravity: نزّل Antigravity، سجّل دخول بجوجل، اختار Clone Repository، وحط لينك الريبو، وسجّل دخول GitHub لما يطلبه.
