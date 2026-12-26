@@ -313,9 +313,9 @@ if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";const before=JSON.parse
 const SB_URL="https://vmfvqvsxqizknzpqidvd.supabase.co";
 const SB_KEY="sb_publishable_zE6ELMCrdModz0vqucnM6g_MUyJL0WQ";
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
-let session=null,syncMsg="",syncKey="",otpEmail="",codeSent=false,pushTimer=null,busy=false;
-Object.assign(T.en,{cloud:"Cloud sync",cloudhint:"Sign in with your email once. Your data then follows you to any device, and stays on this device so it keeps working offline.",sendcode:"Send code",signin:"Sign in",code:"Code from the email",sent:"Email sent. Tap the link in it, or paste the code here.",synced:"Synced",syncing:"Saving...",offline:"Offline, saved on this device",signout:"Sign out",signedas:"Signed in as",sending:"Sending...",prevcloud:"Previous cloud copy from",prevrestore:"Restore previous"});
-Object.assign(T.ar,{cloud:"المزامنة السحابية",cloudhint:"سجّل دخول بإيميلك مرة واحدة. بعدها بياناتك بتمشي معاك على أي جهاز، وبتفضل على الجهاز ده كمان فبتشتغل من غير نت.",sendcode:"ابعت الكود",signin:"دخول",code:"الكود من الإيميل",sent:"بعتنالك إيميل. اضغط اللينك اللي جواه، أو الصق الكود هنا.",synced:"متزامن",syncing:"بيتحفظ...",offline:"مش متصل، محفوظ على الجهاز",signout:"خروج",signedas:"مسجل دخول بـ",sending:"بيبعت...",prevcloud:"نسخة السحابة السابقة من",prevrestore:"استرجع النسخة السابقة"});
+let session=null,syncMsg="",syncKey="",otpEmail="",codeSent=false,pushTimer=null,busy=false,pushAgain=false;
+Object.assign(T.en,{cloud:"Cloud sync",cloudhint:"Sign in with your email once. Your data then follows you to any device, and stays on this device so it keeps working offline.",sendcode:"Send code",signin:"Sign in",code:"Code from the email",sent:"Email sent. Tap the link in it, or paste the code here.",synced:"Synced",demoOnly:"Demo data: not saved to the cloud",syncing:"Saving...",offline:"Offline, saved on this device",signout:"Sign out",signedas:"Signed in as",sending:"Sending...",prevcloud:"Previous cloud copy from",prevrestore:"Restore previous"});
+Object.assign(T.ar,{cloud:"المزامنة السحابية",cloudhint:"سجّل دخول بإيميلك مرة واحدة. بعدها بياناتك بتمشي معاك على أي جهاز، وبتفضل على الجهاز ده كمان فبتشتغل من غير نت.",sendcode:"ابعت الكود",signin:"دخول",code:"الكود من الإيميل",sent:"بعتنالك إيميل. اضغط اللينك اللي جواه، أو الصق الكود هنا.",synced:"متزامن",demoOnly:"بيانات تجريبية: مش بتتحفظ على السحابة",syncing:"بيتحفظ...",offline:"مش متصل، محفوظ على الجهاز",signout:"خروج",signedas:"مسجل دخول بـ",sending:"بيبعت...",prevcloud:"نسخة السحابة السابقة من",prevrestore:"استرجع النسخة السابقة"});
 const stamp=()=>+(localStorage.getItem(KEY+"at")||0);
 function setMsg(m){syncMsg=m;syncKey="";const el=document.getElementById("cloudmsg");if(el)el.textContent=m;}
 /* Status lines are stored as a translation key, so switching English/Arabic re-reads them in the new language
@@ -357,8 +357,9 @@ return {row:data||null}}
    and the update is conditional on the updated_at we just saw. If anything moved in between, nothing is
    written and the tab stops instead of overwriting a newer copy. */
 async function pushRemote(force){
-if(!sb||!session||busy)return;
-if(S.demo){setKey("synced");return}
+if(!sb||!session)return;
+if(busy){pushAgain=true;return}
+if(S.demo){setKey("demoOnly");return}
 busy=true;const now=Date.now();let done=false;conflict=null;
 try{
 for(let attempt=0;attempt<2&&!done;attempt++){
@@ -383,7 +384,7 @@ try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"at",St
 setKey("synced")}
 }
 if(!done&&!conflict)setKey("offline");
-}catch(e){setKey("offline")}finally{busy=false}}
+}catch(e){setKey("offline")}finally{busy=false;if(pushAgain){pushAgain=false;setTimeout(()=>pushRemote(),300)}}}
 function queuePush(){if(!sb||!session)return;clearTimeout(pushTimer);setKey("syncing");pushTimer=setTimeout(pushRemote,1200);}
 async function pullRemote(){
 if(!sb||!session)return;
