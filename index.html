@@ -247,7 +247,12 @@ addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const d=JS
 try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=migrate(d);lang=localStorage.getItem(KEY+"l")||"en"}catch(e){}
 const save=(touch,prev,force)=>{
 if(touch&&!force){
-if(prev){const g=shrinkLoss(S,prev);if(g){askShrink(g,()=>{shrinkOk=true;save(touch,prev,true)});return}}
+if(prev){const g=shrinkLoss(S,prev);if(g){
+/* Put the screen back to the copy that is actually saved before asking, so a warning never leaves the
+   app showing data that was not written. The attempted state is kept aside and saved only on confirmation. */
+const pending=S;S=JSON.parse(JSON.stringify(prev));
+askShrink(g,()=>{shrinkOk=true;S=pending;save(touch,prev,true);render()});
+return}}
 shrinkOk=false}
 if(touch)snapshotTake(prev);
 try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"l",lang);if(touch)localStorage.setItem(KEY+"at",String(Date.now()))}catch(e){}
