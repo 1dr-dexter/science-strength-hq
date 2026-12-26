@@ -22,7 +22,10 @@ create table if not exists public.content_items (
   due_date date,
   published_at timestamptz,
   created_at timestamptz not null default now(),
-  ai jsonb not null default '{}'::jsonb
+  ai jsonb not null default '{}'::jsonb,
+  notes text,
+  notion_page_id text,
+  notion_synced_at timestamptz
 );
 alter table public.content_items enable row level security;
 drop policy if exists own_rows on public.content_items;
@@ -31,3 +34,13 @@ create policy own_rows on public.content_items for all to authenticated
 revoke all on public.content_items from anon;
 grant select, insert, update, delete on public.content_items to authenticated;
 create index if not exists content_items_user_status_idx on public.content_items (user_id, status);
+
+-- Telegram updates seen by the bot webhook, so a retry cannot create a second item.
+create table if not exists public.telegram_updates (
+  update_id bigint primary key,
+  received_at timestamptz not null default now(),
+  kind text,
+  item_id bigint
+);
+alter table public.telegram_updates enable row level security;
+revoke all on public.telegram_updates from anon, authenticated;

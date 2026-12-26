@@ -253,7 +253,7 @@ const T={
   quota:"خلصت حصة النهارده من Gemini. جرّب تاني بكرة.",aiFail:"الذكاء الاصطناعي مش راضي يرد دلوقتي.",
   saved:"اتحفظ على العنصر",copyPrompt:"انسخ البرومبت",noNumbers:"مفيش أرقام حقيقية لسه.",
   tabHome:"الرئيسية",tabContent:"المحتوى",tabResults:"النتائج",tabTeam:"الفريق",
-  sumAll:"محتوى",sumWins:"اتنشر النهارده",sumApproval:"مستني موافقة",
+  sumAll:"محتوى",sumWins:"اتنشر النهارده",sumApproval:"مستني موافقة",aiSaved:"نص الذكاء الاصطناعي المحفوظ",ideaNote:"الفكرة الأصلية",
   angles:"٣ زوايا",script:"اسكريبت ريل",thumb:"ثامبنيل",numbers:"مراجعة الأرقام",ads:"خطة إعلان",priority:"أولويات النهارده",
   anglesD:"زوايا تسويقية لعرض الأسبوع",scriptD:"اسكريبت ٣٠ ثانية + كابشن",thumbD:"برومبت ثامبنيل ٩:١٦",numbersD:"أكمّل إيه وأوقف إيه",adsD:"خطة اختبار إعلان صغيرة",priorityD:"رتّب مهام النهارده",
   alertLate:"عندك {n} حاجة فات ميعادها. افتحها وظبط الميعاد أو خلّصها.",alertReady:"{n} فيديو جاهز للنشر ومستني بس تنزّلهم.",
@@ -271,7 +271,7 @@ const T={
   quota:"Gemini's free quota for today is gone. Try again tomorrow.",aiFail:"The AI is not answering right now.",
   saved:"Saved to the item",copyPrompt:"Copy the prompt",noNumbers:"No real numbers yet.",
   tabHome:"Home",tabContent:"Content",tabResults:"Results",tabTeam:"Team",
-  sumAll:"items",sumWins:"published today",sumApproval:"waiting for approval",
+  sumAll:"items",sumWins:"published today",sumApproval:"waiting for approval",aiSaved:"Saved AI text",ideaNote:"The original idea",
   angles:"3 angles",script:"Reel script",thumb:"Thumbnail",numbers:"Numbers review",ads:"Ad test plan",priority:"Today's priorities",
   anglesD:"Marketing angles for this week",scriptD:"30-second script plus caption",thumbD:"9:16 thumbnail prompt",numbersD:"What to keep and what to stop",adsD:"A small ad test plan",priorityD:"Order today's tasks",
   alertLate:"{n} item(s) are past their date. Open them and fix the date or finish them.",alertReady:"{n} video(s) are ready and just need publishing.",
@@ -380,8 +380,14 @@ function render(){
     if(i.due_date)meta.push(`<span class="note">${t("dueLbl")} ${esc(i.due_date)}</span>`);
     if(i.status==="published"&&i.published_at)meta.push(`<span class="note">${t("pubLbl")} ${esc(fmt(i.published_at))}</span>`);
     const link=/^https?:\/\//.test(i.link||"")?`<a href="${esc(i.link)}" target="_blank" rel="noopener" style="color:var(--accent)">${t("open")}</a>`:"";
+    const aiText = i.ai && typeof i.ai === "object" ? Object.values(i.ai).filter(v => typeof v === "string" && v.trim()).slice(-1)[0] : "";
+    const extra = [
+      i.notes ? `<details><summary class="note">${t("ideaNote")}</summary><p class="note" style="white-space:pre-wrap;margin:6px 0 0">${esc(String(i.notes).slice(0, 1200))}</p></details>` : "",
+      aiText ? `<details><summary class="note">${t("aiSaved")}</summary><p class="note" style="white-space:pre-wrap;margin:6px 0 0">${esc(String(aiText).slice(0, 2000))}</p></details>` : "",
+    ].filter(Boolean).join("");
     return `<article class="item">
       <div class="top"><b dir="auto">${esc(i.title)}</b><div class="row">${meta.join("")}</div></div>
+      ${extra}
       <div class="row">
         ${nx?`<button class="b p s" data-id="${i.id}" data-to="${nx[0]}">${t(nx[1])}</button>`:""}
         ${i.status==="approval"?`<button class="b s" data-id="${i.id}" data-to="draft">${t("back")}</button>`:""}
