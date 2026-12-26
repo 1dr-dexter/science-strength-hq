@@ -5,7 +5,7 @@ A private, single-file operations dashboard for DR.MAGED MEDIA: bilingual (Engli
 ## What it is
 - Six sections: Overview, Sales, Marketing, Finance, Operations, Client Support.
 - Everything lives in one file: `index.html` (HTML + CSS + JS, no build step, no server).
-- Data is saved in the browser's `localStorage` under the key `sshq`, and synced to Supabase (project `awlxiofbibqfvxnnjynp`, table `dashboard`, one row per signed-in user) so it follows you between phone and laptop. Sign in once per device with the email code; offline, the device copy keeps working. **Backup and restore** on the Overview page exports/imports a JSON copy, and keeps the previous cloud copy for a one-tap restore.
+- Data is saved in the browser's `localStorage` under the key `sshq`, and synced to Supabase (project `vmfvqvsxqizknzpqidvd`, table `dashboard`, one row per signed-in user) so it follows you between phone and laptop. Sign in once per device with the email code; offline, the device copy keeps working. **Backup and restore** on the Overview page exports/imports a JSON copy, and keeps the previous cloud copy for a one-tap restore.
 - The numbers and names shipped in the file are examples. Press **Clear all** before entering real data.
 - This is a private back-office tool, not a public page for clients. Use initials for clients with health details.
 
@@ -28,7 +28,7 @@ python3 -m http.server 8000
 
 ## Backups: what is true today
 - **Code** is versioned on GitHub (`1dr-dexter/science-strength-hq`, branch `main`); every change is a commit, and GitHub Pages redeploys from `main` on its own. A dated copy of the source also lives in Google Drive ("DR.MAGED MEDIA - source backup ...zip").
-- **Data** lives in the browser (`localStorage`, key `sshq`) and in Supabase (project `awlxiofbibqfvxnnjynp`, table `dashboard`). The app keeps the previous cloud copy in `localStorage` (`sshqbak`) and offers "Restore previous" on the Overview page.
+- **Data** lives in the browser (`localStorage`, key `sshq`) and in Supabase (project `vmfvqvsxqizknzpqidvd`, table `dashboard`). The app keeps the previous cloud copy in `localStorage` (`sshqbak`) and offers "Restore previous" on the Overview page.
 - **Version history (in the app, automatic, free):** every change stores the state from just before it inside the same cloud record as the live data (`data.history`). Overview -> Backup and restore -> Version history lists the last **10** with the date and time each was taken, and one tap restores one. A restore is itself a change, so the state it replaced is saved as the newest version: a restore can be undone. History travels with the data between phone and laptop, is included in **Copy backup**, and is capped at 10 so the record cannot grow without limit.
 - **Protections against losing data (built in, no extra service):**
   - **Nothing is wiped by accident.** A save that would empty the record or lose most of it (three or more entries and more than a third of them) stops first and asks, in plain words, listing what would be deleted in numbers. Deleting one row, or emptying the record on purpose with **Clear all** (two taps, with the counts shown), still works.
@@ -36,6 +36,16 @@ python3 -m http.server 8000
   - **`schemaVersion` in the saved document** (currently `2`), with a migration step per version, so a future update can convert old data instead of dropping it.
   - **Export / Import buttons.** Export downloads a dated `.json` file that holds everything, versions included, and also fills the copy box. Import shows the file's name, size, date and contents, saves the current state as a version first, then asks once before replacing anything.
 - **Supabase's free plan has no automatic database backups**, and it pauses a project after a week of low activity (the data is kept, and a paused project can be restored for up to a year). So a data backup is either the **Copy backup** button on the Overview page (paste the JSON somewhere safe, or save it to Drive), or an upgrade to a paid Supabase plan for daily backups.
+
+## Supabase projects: current and previous
+- **Current (since 26 Dec 2026):** project `vmfvqvsxqizknzpqidvd` ("drmaged-media"), organization of 3magedzain@gmail.com, region Frankfurt (eu-central-1).
+  - Project URL: `https://vmfvqvsxqizknzpqidvd.supabase.co`
+  - Publishable key (public, ships in `index.html`): `sb_publishable_zE6ELMCrdModz0vqucnM6g_MUyJL0WQ`
+  - Table `dashboard`: `user_id uuid` (primary key, references `auth.users`), `data jsonb`, `updated_at timestamptz`. Row Level Security on, each signed-in user can read, insert and update only their own row.
+- **Previous (fallback, kept untouched):** project `awlxiofbibqfvxnnjynp`, same table and columns.
+  - Project URL: `https://awlxiofbibqfvxnnjynp.supabase.co`
+  - Publishable key: `sb_publishable_ptyd3GkfaUxxDn_o1Y3oUg_kgsgERL5`
+  - To roll back, put these two values back in `index.html` (the `SB_URL` and `SB_KEY` lines) and bump `CACHE_NAME` in `sw.js`. Data written to the current project after the switch does not exist in the old one, so export first if the rollback must keep it.
 
 ## Structure
 ```

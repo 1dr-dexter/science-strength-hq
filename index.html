@@ -310,8 +310,8 @@ document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="otp"
 ["views","msgs","amount","adh","pain","days"].forEach(k=>{if(k in o)o[k]=+o[k]});
 if(l=="leads")o.stage="New";if(l=="tasks")o.stage="Todo";const before=JSON.parse(JSON.stringify(S));S[l].push(o);save(1,before);render()});
 /* ================= Cloud sync (Supabase) ================= */
-const SB_URL="https://awlxiofbibqfvxnnjynp.supabase.co";
-const SB_KEY="sb_publishable_ptyd3GkfaUxxDn_o1Y3oUg_kgsgERL5";
+const SB_URL="https://vmfvqvsxqizknzpqidvd.supabase.co";
+const SB_KEY="sb_publishable_zE6ELMCrdModz0vqucnM6g_MUyJL0WQ";
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 let session=null,syncMsg="",syncKey="",otpEmail="",codeSent=false,pushTimer=null,busy=false;
 Object.assign(T.en,{cloud:"Cloud sync",cloudhint:"Sign in with your email once. Your data then follows you to any device, and stays on this device so it keeps working offline.",sendcode:"Send code",signin:"Sign in",code:"Code from the email",sent:"Email sent. Tap the link in it, or paste the code here.",synced:"Synced",syncing:"Saving...",offline:"Offline, saved on this device",signout:"Sign out",signedas:"Signed in as",sending:"Sending...",prevcloud:"Previous cloud copy from",prevrestore:"Restore previous"});
