@@ -285,7 +285,7 @@ sup(){const n=S.clients.length;return kpis([["active",n],["avg",n?Math.round(sum
 const ids=["exec","sales","mkt","fin","ops","sup"];
 function render(){
 document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
-nav.innerHTML=`<div class="brand">DR<b>.</b>MAGED MEDIA</div>${ids.map(i=>`<button data-view="${i}" ${i==view?'aria-current="page"':""}>${t(i)}</button>`).join("")}<div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k==lang}">${l}</button>`).join("")}</div>`;
+nav.innerHTML=`<div class="brand">DR<b>.</b>MAGED MEDIA</div>${ids.map(i=>`<button data-view="${i}" ${i==view?'aria-current="page"':""}>${t(i)}</button>`).join("")}<a href="./studio.html" style="color:inherit;padding:9px 10px;text-decoration:none">${lang=="ar"?"المحتوى":"Content"}</a><div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k==lang}">${l}</button>`).join("")}</div>`;
 main.innerHTML=`<header><h1>${t(view)}</h1><p class="sub">${t("s"+view)}</p></header>${cloudCard()}${S.demo?`<div class="note"><span>${t("demo")}${armed?" · "+t("willdel")+" "+cntLine(counts(S)):""}</span><button class="b s" id="clear">${t(armed?"sure":"clear")}</button></div>`:""}${V[view]()}`}
 const nav=document.getElementById("nav"),main=document.getElementById("main");
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;let touched=false,force=false;const before=JSON.parse(JSON.stringify(S));

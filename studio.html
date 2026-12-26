@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131628">
+<link rel="manifest" href="./manifest.json">
+<link rel="preload" as="image" href="./assets/brand-bg-phone.jpg" media="(max-width:820px)">
+<link rel="preload" as="image" href="./assets/brand-bg-wide.jpg" media="(min-width:821px)">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+<title>DR.MAGED MEDIA | المحتوى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Content studio. Same shell as the dashboard: navy/orange brand, his art behind smoked-glass panels,
+   Arabic RTL by default with an English switch that shares the dashboard's saved language. */
+:root{--art:#070d1b;--navy:#131628;--accent:#f29c25;--onaccent:#1a1004;--violet:#8b7cf6;
+  --onart:#fff;--onart-soft:#e3eaf8;--good:#93efc6;--bad:#ffc9c0;
+  --card:rgba(10,17,32,.35);--fg:#f2f6ff;--muted:#dde6f7;--line:rgba(255,255,255,.18);
+  --glass-a:rgba(23,34,60,.46);--glass-b:rgba(9,15,29,.38);--glass-line:rgba(255,255,255,.17);
+  --glass-glow:rgba(255,255,255,.13);--glass-in:rgba(255,255,255,.10);--glass-in-line:rgba(255,255,255,.24)}
+*{box-sizing:border-box}
+html{background:var(--art)}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--art)}
+.bg picture,.bg img{display:block;width:100%;height:100%}
+.bg img{object-fit:cover;object-position:50% 50%}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,11,24,.72) 0%,rgba(6,11,24,.30) 22%,rgba(6,11,24,.25) 72%,rgba(6,11,24,.44) 100%)}
+@media(max-width:820px){.bg::after{background:linear-gradient(180deg,rgba(6,11,24,.80) 0%,rgba(6,11,24,.74) 30%,rgba(6,11,24,.66) 40%,rgba(6,11,24,.30) 55%,rgba(6,11,24,.25) 72%,rgba(6,11,24,.44) 100%)}}
+@media(min-width:821px){.bg img{object-position:50% 100%}}
+body{background:none;color:var(--onart);font:14px/1.5 Inter,Cairo,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;margin:0}
+[dir=rtl] body,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .num{font-family:Cairo,system-ui,sans-serif}
+h1,h2,h3,.num{font-family:"Space Grotesk",Cairo,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:24px;text-shadow:0 1px 2px rgba(4,9,20,.92),0 0 12px rgba(4,9,20,.80)}
+.sub{color:var(--onart-soft);margin:2px 0 0;text-shadow:0 1px 2px rgba(4,9,20,.92),0 0 12px rgba(4,9,20,.80)}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;max-width:1180px;margin:auto;align-items:start}
+nav{background:linear-gradient(180deg,#172b53,#0d1a35);color:#c9d3ea;border:1px solid #ffffff26;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 2px #03081a66,0 10px 28px #03081a99}
+.brand{font:700 17px "Space Grotesk",sans-serif;color:#fff;padding:4px 8px 12px;direction:ltr}
+.brand b{color:var(--accent)}
+nav button,nav a{background:none;border:0;color:inherit;text-align:start;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;text-decoration:none}
+nav button[aria-current=page]{background:var(--accent);color:var(--onaccent);font-weight:600}
+nav .back{border-top:1px solid #ffffff22;margin-top:8px;padding-top:10px;font-size:13px}
+.lang{display:flex;gap:4px;margin-top:12px;border-top:1px solid #ffffff22;padding-top:12px}
+.lang button{flex:1;text-align:center;border:1px solid #ffffff33}
+.lang button[aria-pressed=true]{background:#fff;color:#0f1d3a;font-weight:600}
+main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card,.item{background:linear-gradient(180deg,var(--glass-a),var(--glass-b));-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-glow),0 12px 34px rgba(2,6,18,.45);color:var(--fg);border-radius:12px;padding:14px;min-width:0}
+h3{font-size:15px}
+.lbl{color:var(--muted);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{background:linear-gradient(180deg,var(--glass-a),var(--glass-b));-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glass-line);border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;color:var(--fg);font:inherit;display:flex;flex-direction:column;gap:2px;min-width:0;box-shadow:inset 0 1px 0 var(--glass-glow),0 10px 26px rgba(2,6,18,.35)}
+.tile b{font:700 26px/1.2 "Space Grotesk",Cairo,sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
+.tile.good b{color:var(--good)}.tile.bad b{color:var(--bad)}.tile.violet b{color:var(--violet)}
+.tile[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+form.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button.b,textarea{font:inherit;color:var(--fg);background:var(--glass-in);border:1px solid var(--glass-in-line);border-radius:8px;padding:8px 10px;min-width:0}
+form.row input{flex:1 1 160px}
+button.b{cursor:pointer}
+button.p{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+button.v{background:rgba(139,124,246,.22);border-color:rgba(139,124,246,.55);color:#ded9ff}
+button.s{padding:3px 9px;font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:rgba(226,234,248,.72);opacity:1}
+input:-webkit-autofill{-webkit-text-fill-color:var(--fg);-webkit-box-shadow:0 0 0 1000px rgba(11,18,34,.94) inset}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;flex-direction:column;gap:8px;padding:12px;overflow-wrap:anywhere}
+.item .top{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.item b{font-size:15px}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--glass-in-line);color:var(--muted);white-space:nowrap}
+.chip.draft{color:#cbd5f5;border-color:rgba(203,213,245,.45)}
+.chip.approval{color:var(--accent);border-color:rgba(242,156,37,.5)}
+.chip.ready{color:var(--violet);border-color:rgba(139,124,246,.55)}
+.chip.published{color:var(--good);border-color:rgba(147,239,198,.45)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#msg{color:var(--bad);min-height:1em;margin:0}
+a{color:var(--accent)}
+@media(max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  nav{flex-direction:row;flex-wrap:wrap}
+  .brand{width:100%}
+  nav .back{width:100%;margin:0;padding:6px 10px;border-top:0}
+  .lang{border:0;margin:0;padding:0;width:100%}
+  .tiles,.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){.tiles,.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="bg"><picture><source media="(max-width:820px)" srcset="./assets/brand-bg-phone.jpg"><img src="./assets/brand-bg-wide.jpg" alt=""></picture></div>
+<div class="app">
+  <nav id="nav" aria-label="Content"></nav>
+  <main>
+    <header>
+      <h1 id="title">المحتوى</h1>
+      <p class="sub" id="subtitle">من الفكرة للنشر، وأرقام النهارده.</p>
+    </header>
+    <p id="msg" role="status"></p>
+    <section class="card" id="gate" hidden>
+      <h3 id="gateTitle">محتاج تسجيل دخول</h3>
+      <p class="lbl" id="gateHint">افتح اللوحة وسجّل دخولك بالإيميل، وبعدها ارجع هنا.</p>
+      <p><a id="gateLink" href="./index.html">فتح اللوحة</a></p>
+    </section>
+    <div id="app" hidden>
+      <section class="tiles" id="wins"></section>
+      <section class="tiles four" id="views"></section>
+      <section class="card">
+        <h3 id="addTitle">إضافة فكرة</h3>
+        <form class="row" id="add">
+          <input name="title" id="f-title" required>
+          <input name="link" id="f-link" type="url">
+          <input name="due_date" id="f-due" type="date">
+          <button class="b p" id="addBtn" type="submit">ضيف</button>
+        </form>
+      </section>
+      <section>
+        <h2 id="listTitle" style="font-size:16px;margin-bottom:10px"></h2>
+        <div class="list" id="list"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+const SB_URL="https://vmfvqvsxqizknpqidvd.supabase.co";
+const SB_KEY="sb_publishable_zE6ELMCrdModz0vqucnM6g_MUyJL0WQ";
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LKEY="sshql";
+let lang=localStorage.getItem(LKEY)||"ar";
+let session=null,items=[],view="approval",armed=null;
+
+const T={
+ ar:{title:"المحتوى",subtitle:"من الفكرة للنشر، وأرقام النهارده.",
+  approval:"مستني موافقة",all:"كل المحتوى",ready:"جاهز للنشر",draft:"مسودات",
+  wins:"نجاحات النهارده",late:"متأخر",tomorrow:"مهام بكرة",
+  add:"إضافة فكرة",phTitle:"عنوان الفيديو أو الفكرة",phLink:"لينك (اختياري)",due:"ميعاد التسليم",addBtn:"ضيف",
+  draftN:"مسودة",approvalN:"مستني موافقة",readyN:"جاهز للنشر",publishedN:"اتنشر",
+  sendApproval:"ابعته للموافقة",approve:"موافق",publish:"اتنشر",back:"رجّعه للتعديل",
+  del:"مسح",delAgain:"اضغط تاني للمسح",open:"فتح",dueLbl:"التسليم",pubLbl:"اتنشر في",
+  empty:"لسه مفيش حاجة هنا.",loading:"بيحمّل...",needLogin:"محتاج تسجيل دخول",
+  needLoginHint:"افتح اللوحة وسجّل دخولك بالإيميل، وبعدها ارجع هنا.",openDash:"فتح اللوحة",
+  err:"مشكلة: ",saved:"اتحفظ",lastUpd:"آخر تحديث",back2:"لوحة البيزنس",vAll:"إجمالي"},
+ en:{title:"Content",subtitle:"From idea to published, plus today's numbers.",
+  approval:"Waiting for approval",all:"All content",ready:"Ready to publish",draft:"Drafts",
+  wins:"Today's wins",late:"Late",tomorrow:"Tomorrow's tasks",
+  add:"Add an idea",phTitle:"Video or idea title",phLink:"Link (optional)",due:"Due date",addBtn:"Add",
+  draftN:"Draft",approvalN:"Waiting for approval",readyN:"Ready to publish",publishedN:"Published",
+  sendApproval:"Send for approval",approve:"Approve",publish:"Publish",back:"Send back to edit",
+  del:"Delete",delAgain:"Tap again to delete",open:"Open",dueLbl:"Due",pubLbl:"Published",
+  empty:"Nothing here yet.",loading:"Loading...",needLogin:"Sign-in needed",
+  needLoginHint:"Open the dashboard, sign in with your email, then come back here.",openDash:"Open dashboard",
+  err:"Problem: ",saved:"Saved",lastUpd:"Last update",back2:"Business dashboard",vAll:"Total"}};
+const t=k=>T[lang][k];
+
+const NAMES=()=>({draft:t("draftN"),approval:t("approvalN"),ready:t("readyN"),published:t("publishedN")});
+const NEXT={draft:["approval","sendApproval"],approval:["ready","approve"],ready:["published","publish"]};
+const day=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(d);
+const isOpen=i=>i.status!=="published";
+const today=()=>day(new Date());
+const tomorrow=()=>day(new Date(Date.now()+864e5));
+const fmt=d=>d?new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{timeZone:"Africa/Cairo",day:"2-digit",month:"short"}).format(new Date(d)):"";
+const VIEWS={
+ approval:["approval",i=>i.status==="approval"],
+ all:["all",()=>true],
+ ready:["ready",i=>i.status==="ready"],
+ draft:["draft",i=>i.status==="draft"],
+ wins:["wins",i=>i.status==="published"&&i.published_at&&day(new Date(i.published_at))===today()],
+ late:["late",i=>isOpen(i)&&i.due_date&&i.due_date<today()],
+ tomorrow:["tomorrow",i=>isOpen(i)&&i.due_date===tomorrow()]};
+
+function paint(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("title").textContent=t("title");$("subtitle").textContent=t("subtitle");
+  $("addTitle").textContent=t("add");$("addBtn").textContent=t("addBtn");
+  $("f-title").placeholder=t("phTitle");$("f-link").placeholder=t("phLink");
+  $("f-due").setAttribute("aria-label",t("due"));
+  $("gateTitle").textContent=t("needLogin");$("gateHint").textContent=t("needLoginHint");$("gateLink").textContent=t("openDash");
+  const tabs=["approval","all","ready","draft"].map(k=>`<button data-view="${k}" aria-current="${k===view?"page":"false"}">${t(k)}</button>`).join("");
+  $("nav").innerHTML=`<div class="brand">DR<b>.</b>MAGED MEDIA</div>${tabs}
+    <a class="back" href="./index.html">← ${t("back2")}</a>
+    <div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k===lang}">${l}</button>`).join("")}</div>`;
+  render();
+}
+
+function render(){
+  if(!session){$("gate").hidden=false;$("app").hidden=true;return}
+  $("gate").hidden=true;$("app").hidden=false;
+  const n=k=>items.filter(VIEWS[k][1]).length;
+  const tile=(k,cls="")=>`<button class="tile ${cls}" data-view="${k}" aria-pressed="${k===view}"><b>${n(k)}</b><span class="lbl">${t(k)}</span></button>`;
+  $("wins").innerHTML=tile("wins","good")+tile("late","bad")+tile("tomorrow","violet");
+  $("views").innerHTML=tile("approval")+tile("all")+tile("ready")+tile("draft");
+  $("listTitle").textContent=`${t(VIEWS[view][0])} · ${n(view)}`;
+  const rows=items.filter(VIEWS[view][1]);
+  $("list").innerHTML=rows.length?rows.map(i=>{
+    const nx=NEXT[i.status];
+    const meta=[`<span class="chip ${i.status}">${NAMES()[i.status]}</span>`];
+    if(i.due_date)meta.push(`<span class="lbl">${t("dueLbl")} ${esc(i.due_date)}</span>`);
+    if(i.status==="published"&&i.published_at)meta.push(`<span class="lbl">${t("pubLbl")} ${esc(fmt(i.published_at))}</span>`);
+    const link=/^https?:\/\//.test(i.link||"")?`<a href="${esc(i.link)}" target="_blank" rel="noopener">${t("open")}</a>`:"";
+    return `<article class="item">
+      <div class="top"><b dir="auto">${esc(i.title)}</b><div class="row">${meta.join("")}</div></div>
+      <div class="row">
+        ${nx?`<button class="b p s" data-id="${i.id}" data-to="${nx[0]}">${t(nx[1])}</button>`:""}
+        ${i.status==="approval"?`<button class="b s" data-id="${i.id}" data-to="draft">${t("back")}</button>`:""}
+        ${link}
+        <button class="b s" data-del="${i.id}">${armed===i.id?t("delAgain"):t("del")}</button>
+      </div></article>`;}).join(""):`<p class="lbl">${t("empty")}</p>`;
+}
+
+async function load(){
+  if(!sb||!session)return;
+  const {data,error}=await sb.from("content_items").select("*").order("due_date",{ascending:true,nullsFirst:false});
+  if(error){$("msg").textContent=t("err")+error.message;return}
+  items=data||[];$("msg").textContent="";render();
+}
+async function write(q){
+  const {error}=await q;
+  if(error){$("msg").textContent=t("err")+error.message;return false}
+  $("msg").textContent="";await load();return true;
+}
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.lang){lang=d.lang;localStorage.setItem(LKEY,lang);paint();return}
+  if(d.view){view=d.view;paint();return}
+  if(d.to){await write(sb.from("content_items").update({status:d.to,published_at:d.to==="published"?new Date().toISOString():null}).eq("id",d.id));return}
+  if(d.del){
+    if(armed!==d.del){armed=d.del;render();return}
+    armed=null;await write(sb.from("content_items").delete().eq("id",d.del));return;
+  }
+});
+$("add").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const row={title:String(f.get("title")||"").trim(),link:String(f.get("link")||"").trim()||null,due_date:String(f.get("due_date")||"")||null};
+  if(!row.title)return;
+  if(await write(sb.from("content_items").insert(row))){e.target.reset();view="draft";paint()}
+});
+
+(async()=>{
+  paint();
+  if(!sb){$("msg").textContent="Supabase unavailable";return}
+  const {data}=await sb.auth.getSession();
+  session=data.session||null;
+  sb.auth.onAuthStateChange((ev,s)=>{session=s;render();if(s)load()});
+  if(!session){render();return}
+  await load();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+})();
+</script>
+</body>
+</html>

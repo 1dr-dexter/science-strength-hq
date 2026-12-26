@@ -1,5 +1,5 @@
-const CACHE_NAME = "drmaged-media-shell-v11-20261226";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./favicon.ico", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon-180.png", "./icons/favicon-32x32.png", "./icons/favicon-16x16.png", "./assets/brand-bg-phone.jpg", "./assets/brand-bg-wide.jpg"];
+const CACHE_NAME = "drmaged-media-shell-v12-20261226";
+const APP_SHELL = ["./", "./index.html", "./studio.html", "./manifest.json", "./favicon.ico", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon-180.png", "./icons/favicon-32x32.png", "./icons/favicon-16x16.png", "./assets/brand-bg-phone.jpg", "./assets/brand-bg-wide.jpg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
@@ -12,9 +12,9 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put("./index.html", response.clone()));
+      if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); }
       return response;
-    }).catch(() => caches.match("./index.html")));
+    }).catch(() => caches.match(request, { ignoreSearch: true }).then(r => r || caches.match("./index.html"))));
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
