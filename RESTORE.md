@@ -54,3 +54,13 @@ Time: about 20 minutes.
 - The studio shows four numbers, all from the database, none invented.
 - One AI button returns real text.
 - The old project `awlxiofbibqfvxnnjynp` is still there and untouched, as the documented fallback.
+
+## Notion mirror (one way)
+1. In Notion: Settings → Connections (Developer tools) → the connection named **DR.MAGED MEDIA** must exist.
+   Its token goes into Supabase → Edge Functions → Secrets as `NOTION_TOKEN`.
+2. Open the page the mirror should live under, ••• menu → Connections → **DR.MAGED MEDIA**.
+   Without this step the token can see nothing, which is the usual cause of an empty mirror.
+3. Create the database inside that page with columns: Name (title), Status (select: draft, approval, ready, published),
+   Due (date), Link (url), Script (rich text). Its id goes into the secrets as `NOTION_DB_ID`.
+4. The app pushes after every save, in the background. Nothing is ever read back from Notion, and a Notion failure
+   never blocks a save.
