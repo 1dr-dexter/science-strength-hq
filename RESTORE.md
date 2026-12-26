@@ -31,8 +31,11 @@ Time: about 20 minutes.
 4. Open **Project Settings → API** and copy the **Project URL** and the **publishable key**.
 5. Open `index.html` and `studio.html` in the unzipped folder with a text editor, replace the two lines
    `SB_URL` and `SB_KEY` with the new ones, and save. Commit and push those two files.
-6. Open **Authentication → Sign In / Providers** and turn **Allow new users to sign up** off.
+6. Open **Authentication → URL Configuration** and set the **Site URL** to your app's address
+   (for example `https://1dr-dexter.github.io/science-strength-hq/`), so the sign-in link comes back to the app.
 7. Open the app, type your email, and tap the link Supabase emails you. You should land signed in.
+   Do this **before** turning sign-ups off, or you cannot create your own account.
+8. Now open **Authentication → Sign In / Providers** and turn **Allow new users to sign up** off.
 
 ## 3. The AI actions
 1. Get a Gemini key at https://aistudio.google.com/app/apikey (free tier is enough).
