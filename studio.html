@@ -231,6 +231,7 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--glass-in);bo
 const SB_URL="https://vmfvqvsxqizknzpqidvd.supabase.co";
 const SB_KEY="sb_publishable_zE6ELMCrdModz0vqucnM6g_MUyJL0WQ";
 const AI_URL=SB_URL+"/functions/v1/ai";
+const NOTION_URL=SB_URL+"/functions/v1/notion";
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -395,12 +396,31 @@ async function load(){
   if(!sb||!session)return;
   const {data,error}=await sb.from("content_items").select("*").order("due_date",{ascending:true,nullsFirst:false});
   if(error){$("msg").textContent=t("err")+error.message;loaded=false;render();return}
-  items=data||[];loaded=true;$("msg").textContent="";render();
+  items=data||[];loaded=true;$("msg").textContent="";render();sweepNotion();
 }
 async function write(q){
   const {error}=await q;
   if(error){$("msg").textContent=t("err")+error.message;return false}
   $("msg").textContent="";await load();return true;
+}
+
+/* ---- Notion mirror: one way, fire and forget, never blocks a save ---- */
+async function pushNotion(id){
+  if(!id||!session) return;
+  try{
+    const {data:{session:s}}=await sb.auth.getSession();
+    if(!s) return;
+    await fetch(NOTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.access_token},body:JSON.stringify({id:id})});
+  }catch(e){}
+}
+let sweeping=false;
+async function sweepNotion(){
+  if(sweeping) return;
+  const todo=items.filter(i=>!i.notion_page_id).slice(0,5);
+  if(!todo.length) return;
+  sweeping=true;
+  for(const i of todo){ await pushNotion(i.id); }
+  sweeping=false;
 }
 
 /* ---- AI ---- */
@@ -474,7 +494,7 @@ document.addEventListener("click",async e=>{
   if(d.view){view=d.view;render();document.getElementById("listSec").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(d.agent){openSheet(d.agent);return}
   if(d.pick){selectedItem=d.pick;openSheet(sheetAction);return}
-  if(d.to){await write(sb.from("content_items").update({status:d.to,published_at:d.to==="published"?new Date().toISOString():null}).eq("id",d.id));return}
+  if(d.to){const ok=await write(sb.from("content_items").update({status:d.to,published_at:d.to==="published"?new Date().toISOString():null}).eq("id",d.id));if(ok)pushNotion(d.id);return}
   if(d.del){if(armed!==d.del){armed=d.del;render();return}armed=null;await write(sb.from("content_items").delete().eq("id",d.del));return}
 });
 $("newIdea").addEventListener("click",openAdd);
@@ -484,7 +504,7 @@ $("addSave").addEventListener("click",async()=>{
   if(!title){$("sheetNote").textContent=t("phTitle");return}
   const due=$("addDue").value;
   const ok=await write(sb.from("content_items").insert({title:title,due_date:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:null}));
-  if(ok){closeSheet();view="draft";render()}
+  if(ok){closeSheet();view="draft";render();const row=items.find(i=>i.title===title);if(row)pushNotion(row.id)}
 });
 $("addTitle").addEventListener("keydown",e=>{if(e.key==="Enter")$("addSave").click()});
 $("sheetRun").addEventListener("click",()=>{if(!sheetAction)return;runAI(sheetAction)});

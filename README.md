@@ -77,3 +77,8 @@ README.md    this file
 - `supabase/schema.sql`: the whole database in one file.
 - `.github/workflows/backup.yml` + `scripts/backup.mjs`: a daily copy of the data into a **private** repo, opening an issue when a run fails. It only runs in a private repository.
 - `supabase/functions/ai/index.ts`: the Gemini proxy. The key lives in Edge Function secrets, never in the browser or the repo.
+
+## Notion mirror
+`supabase/functions/notion/index.ts` pushes each content item to a Notion database, one way only. Nothing is ever read back from Notion.
+It needs two Edge Function secrets: `NOTION_TOKEN` (an internal integration token) and `NOTION_DB_ID` (the database id). Until both exist the function answers "not configured" and the app ignores it.
+The push happens after a save, in the background. A failure never blocks a save: the row simply keeps `notion_page_id` empty and is retried on the next page load.
