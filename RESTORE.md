@@ -13,7 +13,12 @@ Time: about 20 minutes.
 2. Click the green **Code** button, then **Download ZIP**. Unzip it anywhere.
 3. To look at it on this machine: open a terminal in that folder and run `docker compose up`.
    Then open http://localhost:8080. You should see the app with the navy and orange screen.
-   Nothing needs installing except Docker Desktop. No internet is needed after the first `docker compose up`.
+   Nothing needs installing except Docker Desktop.
+   **Not tested yet:** the Dockerfile and compose file were written but never built, because the machine that wrote
+   them has no Docker. So treat this step as unproven until the first `docker compose up` succeeds on your machine.
+   If it fails, the exact command to send me is `docker compose up --build` and the last 20 lines of the output.
+   Nothing else in this file depends on Docker: opening `index.html` directly in a browser also works, and the
+   device copy works offline once the page has been opened online once.
 4. To publish it again: the repo already deploys itself. Any commit to `main` puts the site back at
    https://1dr-dexter.github.io/science-strength-hq/ in about a minute.
 
