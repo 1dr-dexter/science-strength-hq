@@ -1,10 +1,10 @@
-const CACHE_NAME = "science-strength-hq-shell-v7-20261209";
+const CACHE_NAME = "drmaged-media-shell-v8-20261226";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./favicon.ico", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon-180.png", "./icons/favicon-32x32.png", "./icons/favicon-16x16.png", "./assets/brand-bg-phone.jpg", "./assets/brand-bg-wide.jpg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("science-strength-hq-shell-") && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith("drmaged-media-shell-") || key.startsWith("science-strength-hq-shell-")) && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
   const request = event.request;

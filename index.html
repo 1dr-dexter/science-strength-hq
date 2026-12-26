@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
-<title>Science. Strength. HQ</title>
+<title>DR.MAGED MEDIA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
@@ -162,7 +162,7 @@ sup(){const n=S.clients.length;return kpis([["active",n],["avg",n?Math.round(sum
 const ids=["exec","sales","mkt","fin","ops","sup"];
 function render(){
 document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
-nav.innerHTML=`<div class="brand">Science<b>.</b> Strength<b>.</b></div>${ids.map(i=>`<button data-view="${i}" ${i==view?'aria-current="page"':""}>${t(i)}</button>`).join("")}<div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k==lang}">${l}</button>`).join("")}</div>`;
+nav.innerHTML=`<div class="brand">DR<b>.</b>MAGED MEDIA</div>${ids.map(i=>`<button data-view="${i}" ${i==view?'aria-current="page"':""}>${t(i)}</button>`).join("")}<div class="lang">${[["en","English"],["ar","العربية"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${k==lang}">${l}</button>`).join("")}</div>`;
 main.innerHTML=`<header><h1>${t(view)}</h1><p class="sub">${t("s"+view)}</p></header>${cloudCard()}${S.demo?`<div class="note"><span>${t("demo")}</span><button class="b s" id="clear">${t(armed?"sure":"clear")}</button></div>`:""}${V[view]()}`}
 const nav=document.getElementById("nav"),main=document.getElementById("main");
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;let touched=false;

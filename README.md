@@ -1,11 +1,11 @@
-# Science. Strength. HQ
+# DR.MAGED MEDIA
 
-A private, single-file coaching dashboard for DR.MAGED: bilingual (English / العربية), with right-to-left layout on Arabic.
+A private, single-file operations dashboard for DR.MAGED MEDIA: bilingual (English / العربية), with right-to-left layout on Arabic. It started as the coaching business dashboard and keeps the same URL, data and design.
 
 ## What it is
 - Six sections: Overview, Sales, Marketing, Finance, Operations, Client Support.
 - Everything lives in one file: `index.html` (HTML + CSS + JS, no build step, no server).
-- Data is saved in the browser's `localStorage` under the key `sshq`. It does not sync between devices. Use **Backup and restore** on the Overview page to move data between phone and laptop.
+- Data is saved in the browser's `localStorage` under the key `sshq`, and synced to Supabase (project `awlxiofbibqfvxnnjynp`, table `dashboard`, one row per signed-in user) so it follows you between phone and laptop. Sign in once per device with the email code; offline, the device copy keeps working. **Backup and restore** on the Overview page exports/imports a JSON copy, and keeps the previous cloud copy for a one-tap restore.
 - The numbers and names shipped in the file are examples. Press **Clear all** before entering real data.
 - This is a private back-office tool, not a public page for clients. Use initials for clients with health details.
 
