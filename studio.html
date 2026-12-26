@@ -231,7 +231,7 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--glass-in);bo
 const SB_URL="https://vmfvqvsxqizknzpqidvd.supabase.co";
 const SB_KEY="sb_publishable_zE6ELMCrdModz0vqucnM6g_MUyJL0WQ";
 const AI_URL=SB_URL+"/functions/v1/ai";
-const NOTION_URL=SB_URL+"/functions/v1/notion";
+const NOTION_URL=SB_URL+"/functions/v1/notion2";
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
