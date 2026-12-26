@@ -386,7 +386,7 @@ function render(){
         ${nx?`<button class="b p s" data-id="${i.id}" data-to="${nx[0]}">${t(nx[1])}</button>`:""}
         ${i.status==="approval"?`<button class="b s" data-id="${i.id}" data-to="draft">${t("back")}</button>`:""}
         ${link}
-        <button class="b s" data-del="${i.id}">${armed===i.id?t("delAgain"):t("del")}</button>
+        <button class="b s" data-del="${i.id}">${String(armed)===String(i.id)?t("delAgain"):t("del")}</button>
       </div></article>`;}).join(""):`<p class="note">${t("empty")}</p>`;
   $("stamp").textContent=`${t("stamp")}: ${new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"})}`;
 }
@@ -495,7 +495,7 @@ document.addEventListener("click",async e=>{
   if(d.agent){openSheet(d.agent);return}
   if(d.pick){selectedItem=d.pick;openSheet(sheetAction);return}
   if(d.to){const ok=await write(sb.from("content_items").update({status:d.to,published_at:d.to==="published"?new Date().toISOString():null}).eq("id",d.id));if(ok)pushNotion(d.id);return}
-  if(d.del){if(armed!==d.del){armed=d.del;render();return}armed=null;await write(sb.from("content_items").delete().eq("id",d.del));return}
+  if(d.del){if(String(armed)!==String(d.del)){armed=d.del;render();return}armed=null;await write(sb.from("content_items").delete().eq("id",d.del));return}
 });
 $("newIdea").addEventListener("click",openAdd);
 $("addCancel").addEventListener("click",closeSheet);
