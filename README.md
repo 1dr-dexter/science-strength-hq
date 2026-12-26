@@ -70,3 +70,10 @@ README.md    this file
 - **حماية البيانات:** أي حفظ بيفضي البيانات أو بيقللها بكتير (٣ عناصر أو أكتر وأكتر من التلت) بيوقف ويسأل الأول بأرقام اللي هيتمسح؛ ومسح الكل عن قصد (ضغطتين مع الأرقام) شغال عادي. وكمان كل سجل سحابي عليه رقم نسخة (`data.rev`)، فالتاب القديم مش بيقدر يكتب فوق نسخة أحدث: بيوقف ويقولك وتختار تفتح الأحدث أو تحفظ نسختك كنسخة. وفي `schemaVersion` عشان أي تحديث جاي يحوّل القديم بدل ما يرميه. وزرار **Export** بينزّل ملف بتاريخه فيه كل حاجة، و**Import** بيعرض اسم الملف وحجمه وتاريخه ومحتواه، بيحفظ الحالة الحالية كنسخة الأول، وبعدين يسأل مرة قبل ما يستبدل.
 - **سجل النسخ:** كل تعديل بيحفظ الحالة اللي كانت قبله جوه نفس السجل السحابي (`data.history`). في Overview > Backup and restore > Version history بتلاقي آخر ١٠ نسخ بتاريخ ووقت كل واحدة، وبضغطة ترجع أي واحدة. والاسترجاع نفسه بيتحفظ، فتقدر ترجع فيه. العدد محدود بـ١٠ عشان السجل ميكبرش بلا حدود.
 - عشان تعدّل من Antigravity: نزّل Antigravity، سجّل دخول بجوجل، اختار Clone Repository، وحط لينك الريبو، وسجّل دخول GitHub لما يطلبه.
+
+## Rebuild safety
+- `Dockerfile` + `docker-compose.yml`: serve the app on any machine with `docker compose up`, then http://localhost:8080. No secrets in the image.
+- `RESTORE.md`: step-by-step rebuild from nothing, written for a non-developer.
+- `supabase/schema.sql`: the whole database in one file.
+- `.github/workflows/backup.yml` + `scripts/backup.mjs`: a daily copy of the data into a **private** repo, opening an issue when a run fails. It only runs in a private repository.
+- `supabase/functions/ai/index.ts`: the Gemini proxy. The key lives in Edge Function secrets, never in the browser or the repo.
