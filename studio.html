@@ -254,6 +254,7 @@ const T={
   saved:"اتحفظ على العنصر",copyPrompt:"انسخ البرومبت",noNumbers:"مفيش أرقام حقيقية لسه.",
   tabHome:"الرئيسية",tabContent:"المحتوى",tabResults:"النتائج",tabTeam:"الفريق",
   sumAll:"محتوى",sumWins:"اتنشر النهارده",sumApproval:"مستني موافقة",aiSaved:"نص الذكاء الاصطناعي المحفوظ",ideaNote:"الفكرة الأصلية",
+  notAnAnswer:"ده البرومبت اللي بيتبعت للذكاء الاصطناعي، مش إجابة. اضغط شغّل تاني عشان تجيب نص حقيقي.",
   angles:"٣ زوايا",script:"اسكريبت ريل",thumb:"ثامبنيل",numbers:"مراجعة الأرقام",ads:"خطة إعلان",priority:"أولويات النهارده",
   anglesD:"زوايا تسويقية لعرض الأسبوع",scriptD:"اسكريبت ٣٠ ثانية + كابشن",thumbD:"برومبت ثامبنيل ٩:١٦",numbersD:"أكمّل إيه وأوقف إيه",adsD:"خطة اختبار إعلان صغيرة",priorityD:"رتّب مهام النهارده",
   alertLate:"عندك {n} حاجة فات ميعادها. افتحها وظبط الميعاد أو خلّصها.",alertReady:"{n} فيديو جاهز للنشر ومستني بس تنزّلهم.",
@@ -272,6 +273,7 @@ const T={
   saved:"Saved to the item",copyPrompt:"Copy the prompt",noNumbers:"No real numbers yet.",
   tabHome:"Home",tabContent:"Content",tabResults:"Results",tabTeam:"Team",
   sumAll:"items",sumWins:"published today",sumApproval:"waiting for approval",aiSaved:"Saved AI text",ideaNote:"The original idea",
+  notAnAnswer:"That is the prompt sent to the AI, not an answer. Press Run again to get real text.",
   angles:"3 angles",script:"Reel script",thumb:"Thumbnail",numbers:"Numbers review",ads:"Ad test plan",priority:"Today's priorities",
   anglesD:"Marketing angles for this week",scriptD:"30-second script plus caption",thumbD:"9:16 thumbnail prompt",numbersD:"What to keep and what to stop",adsD:"A small ad test plan",priorityD:"Order today's tasks",
   alertLate:"{n} item(s) are past their date. Open them and fix the date or finish them.",alertReady:"{n} video(s) are ready and just need publishing.",
@@ -456,14 +458,14 @@ async function runAI(id){
       body:JSON.stringify({action:id,item:item?{title:item.title,due_date:item.due_date,status:item.status}:null,
         counts:{all:count("all"),approval:count("approval"),ready:count("ready"),late:count("late"),wins:count("wins"),tomorrow:count("tomorrow")}})});
     const j=await res.json().catch(()=>({}));
-    if(res.status===429||j.code==="quota"){$("sheetNote").textContent=t("quota");$("sheetOut").value=promptFor(id,item);}
-    else if(!res.ok||!j.text){$("sheetNote").textContent=t("aiFail")+" "+(j.error||res.status);$("sheetOut").value=promptFor(id,item);}
-    else{$("sheetOut").value=j.text;aiCache[id]=true;$("sheetNote").textContent="";}
-  }catch(e){$("sheetNote").textContent=t("aiFail");$("sheetOut").value=promptFor(id,item);}
+    if(res.status===429||j.code==="quota"){$("sheetNote").textContent=t("quota");$("sheetOut").value=promptFor(id,item);$("sheetOut").dataset.isPrompt="1";}
+    else if(!res.ok||!j.text){$("sheetNote").textContent=t("aiFail")+" "+(j.error||res.status);$("sheetOut").value=promptFor(id,item);$("sheetOut").dataset.isPrompt="1";}
+    else{$("sheetOut").value=j.text;delete $("sheetOut").dataset.isPrompt;aiCache[id]=true;$("sheetNote").textContent="";}
+  }catch(e){$("sheetNote").textContent=t("aiFail");$("sheetOut").value=promptFor(id,item);$("sheetOut").dataset.isPrompt="1";}
   busy=false;aiCache._busy=null;render();
 }
 let selectedItem=null,sheetAction=null;
-function openSheet(id){
+function openSheet(id,keep){
   sheetAction=id;
   $("addForm").classList.add("hidden");
   $("sheetOut").classList.remove("hidden");$("sheetPick").classList.remove("hidden");
@@ -471,7 +473,7 @@ function openSheet(id){
   $("sheetHint").textContent=t(id+"D");
   const opts=items.slice(0,20).map(i=>`<button class="b s" data-pick="${i.id}" aria-pressed="${String(selectedItem)===String(i.id)}">${esc(i.title.slice(0,28))}</button>`).join("");
   $("sheetPick").innerHTML=opts||`<span class="note">${t("empty")}</span>`;
-  $("sheetOut").value=""; // a run always starts empty so old text is never mistaken for a fresh answer
+  if(!keep){ $("sheetOut").value=""; delete $("sheetOut").dataset.isPrompt; } // a fresh run starts empty; picking an item keeps what is there
   $("sheetRun").classList.remove("hidden");$("sheetSave").classList.remove("hidden");
   $("sheetRun").textContent=t("run");$("sheetSave").textContent=t("save");$("sheetClose").textContent=t("close");
   $("sheetNote").textContent="";
@@ -499,7 +501,7 @@ document.addEventListener("click",async e=>{
   if(d.lang){lang=d.lang;localStorage.setItem(LKEY,lang);paintChrome();render();return}
   if(d.view){view=d.view;render();document.getElementById("listSec").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(d.agent){openSheet(d.agent);return}
-  if(d.pick){selectedItem=d.pick;openSheet(sheetAction);return}
+  if(d.pick){selectedItem=d.pick;openSheet(sheetAction,true);return}
   if(d.to){const ok=await write(sb.from("content_items").update({status:d.to,published_at:d.to==="published"?new Date().toISOString():null}).eq("id",d.id));if(ok)pushNotion(d.id);return}
   if(d.del){if(String(armed)!==String(d.del)){armed=d.del;render();return}armed=null;await write(sb.from("content_items").delete().eq("id",d.del));return}
 });
@@ -517,6 +519,7 @@ $("sheetRun").addEventListener("click",()=>{if(!sheetAction)return;runAI(sheetAc
 $("sheetSave").addEventListener("click",async()=>{
   const text=$("sheetOut").value.trim();
   if(!sheetAction||!text)return;
+  if($("sheetOut").dataset.isPrompt==="1"){$("sheetNote").textContent=t("notAnAnswer");return}
   if(!selectedItem){$("sheetNote").textContent=t("noItem");return}
   const cur=items.find(i=>String(i.id)===String(selectedItem));
   const ai=Object.assign({},(cur&&cur.ai)||{});
