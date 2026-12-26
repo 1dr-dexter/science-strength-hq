@@ -157,7 +157,7 @@ const table=(heads,rows)=>`<div class="card tw"><table><thead><tr>${heads.map(h=
 function stats(){const won=S.leads.filter(l=>l.stage=="Won").length,inc=sum(S.money.filter(m=>m.kind=="income"),m=>m.amount),exp=sum(S.money.filter(m=>m.kind=="expense"),m=>m.amount);return{won,inc,exp,net:inc-exp,flagged:S.clients.filter(c=>flag(c)!="ok")}}
 const V={
 exec(){const s=stats(),open=S.leads.length-s.won;const p=[...s.flagged.sort((a,b)=>b.pain-a.pain).map(c=>`<li><b dir="auto">${esc(c.name)}</b>: ${t(flag(c))}</li>`),open?`<li>${t("follow")} (${open})</li>`:""].join("");
-return kpis([["active",S.clients.length],["conv",pct(s.won,S.leads.length)],["net",s.net,s.net<0?"bad":"good"],["risk",s.flagged.length,s.flagged.length?"bad":""]])+`<div class="card"><h3>${t("priority")}</h3>${p?`<ul>${p}</ul>`:`<p>${t("none")}</p>`}</div><details class="card"><summary>${t("backup")}</summary><p class="lbl">${t("local")}</p><textarea id="bk" aria-label="${t("backup")}"></textarea><div class="row"><button class="b" id="copy">${t("copy")}</button><button class="b" id="restore">${t("restore")}</button><span id="msg" class="bad"></span></div>${prevRow()}${histBlock()}</details>`},
+return kpis([["active",S.clients.length],["conv",pct(s.won,S.leads.length)],["net",s.net,s.net<0?"bad":"good"],["risk",s.flagged.length,s.flagged.length?"bad":""]])+`<div class="card"><h3>${t("priority")}</h3>${p?`<ul>${p}</ul>`:`<p>${t("none")}</p>`}</div><details class="card" ${bkOpen?"open":""}><summary>${t("backup")}</summary><p class="lbl">${t("local")}</p><textarea id="bk" aria-label="${t("backup")}"></textarea><div class="row"><button class="b" id="copy">${t("copy")}</button><button class="b" id="restore">${t("restore")}</button><span id="msg" class="bad"></span></div>${prevRow()}${histBlock()}</details>`},
 sales(){const s=stats();return kpis([["total",S.leads.length],["open",S.leads.length-s.won],["Won",s.won],["conv",pct(s.won,S.leads.length)]])+form("leads",inp("name")+inp("source")+inp("goal"))+board("leads",["New","Chat","Offer","Won"])},
 mkt(){const v=sum(S.content,c=>c.views),m=sum(S.content,c=>c.msgs),types=["leads","trust","expert"],by=types.map(k=>sum(S.content.filter(c=>c.type==k),c=>c.msgs)),max=Math.max(1,...by);
 return kpis([["posts",S.content.length],["views",v],["msgs",m],["rate",v?(m/v*1000).toFixed(1):"–"]])+`<div class="card"><h3>${t("bytype")}</h3>${types.map((k,i)=>`<div class="bar"><span>${t(k)}</span><div><i style="width:${by[i]/max*100}%"></i></div><span>${by[i]}</span></div>`).join("")}</div>`+form("content",inp("title")+`<select id="f-type" name="type" aria-label="${t("type")}">${types.map(k=>`<option value="${k}">${t(k)}</option>`).join("")}</select>`+inp("views","number",'min="0"')+inp("msgs","number",'min="0"'))+table(["title","type","views","msgs",""],S.content.map((c,i)=>[esc(c.title),t(c.type),+c.views,+c.msgs,x("content",i)]))},
@@ -180,7 +180,7 @@ else if(b.id=="copy"){const a=document.getElementById("bk");a.value=JSON.stringi
 else if(b.id=="restore"){try{const n=JSON.parse(document.getElementById("bk").value);if(!valid(n))throw 0;S=n;touched=true}catch(_){document.getElementById("msg").textContent=t("bad");return}}
 else if(b.id=="prevrestore"){const p=prevCloud();if(p&&valid(p.data)){S=p.data;touched=true}}
 else if(d.hist!==undefined){const i=+d.hist,it=snapshots()[i];if(!it||!valid(it.data))return;
-if(armHist!==i){armHist=i;render();return}
+if(armHist!==i){armHist=i;document.querySelectorAll("[data-hist]").forEach(x=>{x.textContent=t(+x.dataset.hist===i?"histagain":"histrestore")});return}
 armHist=-1;const keep=snapshots().slice();S=JSON.parse(JSON.stringify(it.data));S.history=keep;touched=true;
 save(touched,before);histMsg=t("histdone")+" "+new Date(it.at).toLocaleString();render();return}
 else if(b.id=="signout"){signOut();return}
@@ -203,7 +203,8 @@ function prevRow(){const p=prevCloud();if(!p)return "";return `<p class="lbl">${
    Snapshots live in S.history, so they travel inside the same cloud record as the live data (and the same
    localStorage copy). Each one is the state from just before a change, without its own history, so the list
    cannot nest or grow without limit: the newest HIST_MAX are kept and older ones are dropped. */
-const HIST_MAX=10;let armHist=-1,histMsg="";
+const HIST_MAX=10;let armHist=-1,histMsg="",bkOpen=false;
+document.addEventListener("toggle",e=>{if(e.target&&e.target.tagName==="DETAILS")bkOpen=e.target.open},true);
 const snapshots=()=>Array.isArray(S.history)?S.history:[];
 const snapData=d=>{const c=JSON.parse(JSON.stringify(d));delete c.history;delete c.demo;return c};
 function snapshotTake(prev){
