@@ -22,9 +22,14 @@ python3 -m http.server 8000
 ## Edit it in Google Antigravity
 1. Install Antigravity and sign in with the Google account you want to use.
 2. Open the command palette / welcome screen and choose **Clone Repository** (or `Git: Clone`), then paste this repo's URL.
-3. Sign in to GitHub when Antigravity asks, so it can read the private repo.
+3. Sign in to GitHub when Antigravity asks, so it can read the repo.
 4. Open the cloned folder. Edit `index.html`, and ask Antigravity's agent for changes.
 5. To save changes: Source Control panel -> commit -> push. (Antigravity can run the git commands for you.)
+
+## Backups: what is true today
+- **Code** is versioned on GitHub (`1dr-dexter/science-strength-hq`, branch `main`); every change is a commit, and GitHub Pages redeploys from `main` on its own. A dated copy of the source also lives in Google Drive ("DR.MAGED MEDIA - source backup ...zip").
+- **Data** lives in the browser (`localStorage`, key `sshq`) and in Supabase (project `awlxiofbibqfvxnnjynp`, table `dashboard`). The app keeps the previous cloud copy in `localStorage` (`sshqbak`) and offers "Restore previous" on the Overview page.
+- **Supabase's free plan has no automatic database backups**, and it pauses a project after a week of low activity (the data is kept, and a paused project can be restored for up to a year). So a data backup is either the **Copy backup** button on the Overview page (paste the JSON somewhere safe, or save it to Drive), or an upgrade to a paid Supabase plan for daily backups.
 
 ## Structure
 ```
