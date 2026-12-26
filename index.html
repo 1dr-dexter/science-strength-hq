@@ -170,6 +170,9 @@ const ITEM_KEYS=["leads","content","money","tasks","clients"];
 const UNIT={leads:["u_lead","u_leads"],content:["u_post","u_posts"],money:["u_entry","u_entries"],tasks:["u_task","u_tasks"],clients:["u_client","u_clients"]};
 let baseRev=0,baseAt=null,shrinkOk=false,conflict=null;
 const revOf=d=>(d&&+d.rev)||0;
+/* Same data, ignoring the revision number: used so that simply opening the app never counts as a change and
+   never makes another open tab think it is behind. */
+const sameData=(a,b)=>{if(!a||!b)return false;const strip=d=>{const c=JSON.parse(JSON.stringify(d));delete c.rev;return JSON.stringify(c)};return strip(a)===strip(b)};
 const counts=d=>{const o={};ITEM_KEYS.forEach(k=>o[k]=Array.isArray(d&&d[k])?d[k].length:0);return o};
 const totalOf=d=>ITEM_KEYS.reduce((n,k)=>n+counts(d)[k],0);
 const docOf=o=>{if(!o||typeof o!=="object")return null;if(o.data&&valid(o.data))return o.data;if(valid(o))return o;return null};
@@ -390,6 +393,8 @@ const keep=(!S.demo&&totalOf(S))?snapData(S):null;
 S=migrate(JSON.parse(JSON.stringify(row.data)));
 if(keep&&valid(keep))S.history=[{at:Date.now(),data:keep},...snapshots()].slice(0,HIST_MAX);
 baseRev=rrev;baseAt=row.updated_at;persist();setKey("synced");render();return}
+if(sameData(S,row.data)){
+S=migrate(JSON.parse(JSON.stringify(row.data)));baseRev=rrev;baseAt=row.updated_at;persist();setKey("synced");return}
 baseRev=Math.max(rrev,lrev);baseAt=row.updated_at;
 if(rrev<lrev){await pushRemote();return}
 if(stamp()>Date.parse(row.updated_at||0)){await pushRemote();return}
